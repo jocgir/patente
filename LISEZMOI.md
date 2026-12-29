@@ -80,7 +80,7 @@ construite, la seule qui a le service worker, donc les avis et le mode hors lign
 
 ## La mettre en ligne
 
-Rien n'est automatique : pousser sur `main` lance seulement les tests. Son adresse prévue est `patente.descaps.ca` : le projet
+Rien n'est automatique : pousser sur `main` lance seulement les tests. Son adresse est `patente.descaps.ca` : le projet
 Cloudflare Pages `patente`, le Worker `patente-reminders` et la base D1 `patente`, à elle seule.
 
 1. `npx descaps-secrets local --force` écrit `wrangler.toml` et `.dev.vars` (des valeurs d'essai). `worker/wrangler.toml` se
@@ -91,6 +91,8 @@ Cloudflare Pages `patente`, le Worker `patente-reminders` et la base D1 `patente
    références à 1Password, jamais une valeur. **Ne jamais changer `ACCOUNTS_SECRET`** : il est le même dans toutes les apps.
    Changer les clés d'avis oblige chaque appareil à réactiver ses rappels.
 5. `npm run deploy` construit l'app et la publie, d'une `main` à jour. Un secret changé compte au déploiement suivant.
+6. La première fois, dans le tableau de bord de Cloudflare, **Workers & Pages → patente → Custom domains** : ajouter
+   `patente.descaps.ca`. L'app a besoin de cette adresse pour la connexion.
 
 ## Ce qui reste
 

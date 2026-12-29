@@ -80,7 +80,7 @@ the only one with the service worker, hence notifications and offline use.
 
 ## Put it online
 
-Nothing is automatic: pushing to `main` only runs the tests. Its planned address is `patente.descaps.ca`: the Cloudflare Pages
+Nothing is automatic: pushing to `main` only runs the tests. Its address is `patente.descaps.ca`: the Cloudflare Pages
 project `patente`, the Worker `patente-reminders` and the D1 database `patente`, its own.
 
 1. `npx descaps-secrets local --force` writes `wrangler.toml` and `.dev.vars` (test values). `worker/wrangler.toml` is copied
@@ -91,6 +91,8 @@ project `patente`, the Worker `patente-reminders` and the D1 database `patente`,
    references to 1Password, never a value. **Never change `ACCOUNTS_SECRET`**: it is the same in every app. Changing the
    notification keys means every device must turn its reminders on again.
 5. `npm run deploy` builds the app and publishes it, from an up-to-date `main`. A changed secret counts from the next deploy.
+6. The first time, in the Cloudflare dashboard, **Workers & Pages → patente → Custom domains**: add `patente.descaps.ca`.
+   Sign-in needs that address.
 
 ## What is left
 
