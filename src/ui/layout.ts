@@ -9,12 +9,8 @@ import { accountOptions } from './session.ts';
 
 const end = (): string =>
   headerEnd({ lang: lang(), account: accountOptions(), picker: { label: tx('layout.language'), className: 'lang' } });
-/** The logo opens the other apps of descaps.ca. Patente is not in descaps-common's list yet: it gives its own name and icon. */
-const brand = (): string =>
-  appSwitcher(
-    { name: tx('layout.appName'), icon: icon('home') },
-    { lang: lang(), logo: LOGO + h('layout.appName'), home: '#', className: 'brand' },
-  );
+/** The logo opens the other apps of descaps.ca. */
+const brand = (): string => appSwitcher('patente', { lang: lang(), logo: LOGO + h('layout.appName'), home: '#', className: 'brand' });
 export const top = (inner = '', hero = ''): string =>
   `<header class="top"><div class="w bar">${brand()}${inner}${end()}</div>${hero}</header>`;
 /** A page's heading, on the sky: HTML, already escaped. */

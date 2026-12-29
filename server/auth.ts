@@ -23,9 +23,8 @@ import { config, framed } from './mail.ts';
 import { fail } from './util.ts';
 import type { Body, Env } from './types.ts';
 
-/** Patente's id for descaps-common's shared accounts. That list does not have it yet: until then, « My account » cannot keep
- *  an image chosen for Patente alone (the account's default one shows), and passkeys are not offered at its address. */
-export const ACCOUNT_APP = 'patente' as AppId;
+/** Patente's id in descaps-common's list of apps: the image chosen for Patente alone is kept under it. */
+export const ACCOUNT_APP: AppId = 'patente';
 
 const ip = (req: Request): string | null => req.headers.get('cf-connecting-ip');
 
