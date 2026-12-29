@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="fr-CA"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maquette de Patente</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2392d0f0'/%3E%3Cpath d='M8 32L26 15l18 17v19H8z' fill='%2315324a'/%3E%3Cpath d='M44 40h5' stroke='%2315324a' stroke-width='4'/%3E%3Cpath d='M49 40c2-9 9-9 9-4s-5 4-9 4c4 0 9-1 9 4s-7 5-9-4z' fill='%23ffc94d' stroke='%2315324a' stroke-width='2'/%3E%3Cpath d='M18 38l6 6 10-12' fill='none' stroke='%23ffc94d' stroke-width='5'/%3E%3C/svg%3E">
+<!-- Same fonts as the sibling apps; without a network the page falls back to the system font -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap">
+<style>
+/* Patente: the sky over the house (dusk in dark mode), lit windows for what is done. No red: only frost insists. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0f1c28);--card:light-dark(#eff6fa,#182b3b);--tint:light-dark(#dcecf5,#22394c);
+--ink:light-dark(#15293a,#eaf3f9);--soft:light-dark(#4c6475,#a6bdcd);--line:light-dark(#c9dce7,#33506a);
+--sky:light-dark(#92d0f0,#233f63);--onsky:light-dark(#122c40,#eef6fc);
+--acc:light-dark(#1b5a84,#92d0f0);--onacc:light-dark(#fff,#10222f);
+--sun:#ffc94d;--night:#122c40;--ok:light-dark(#1c7148,#7fdca6);--onok:light-dark(#fff,#0d2a1b);
+--warn:light-dark(#ffe3bd,#4b3010);--onwarn:light-dark(#4f2a00,#ffe2bb);--warnline:light-dark(#c96a00,#ffab4a);
+--wall:light-dark(#fffaf0,#6b7f95);--roof:light-dark(#b5543a,#7c3f34);--soil:light-dark(#4f7f4a,#1f4034);--stone:light-dark(#b9b5aa,#4a5663);--pane:light-dark(#6d93aa,#22344a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Fredoka,"Nunito Sans",sans-serif;line-height:1.12;margin:0;font-weight:600;text-wrap:balance}
+h1{font-size:clamp(30px,8vw,44px)}h2{font-size:23px}h3{font-size:18px}p{margin:0}
+ul{list-style:none;margin:0;padding:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.w{max-width:760px;margin:auto;padding-inline:16px}
+.soft{color:var(--soft)}.small{font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* The mock-up's own bar, outside the app */
+#mock{background:var(--night);color:#fff;font-size:14px}
+#mock .w{display:flex;align-items:center;gap:8px;padding-block:4px}
+#mock span{margin-right:auto;font-weight:700}
+#mock button{background:#ffffff24;border-radius:22px;padding:0 13px;font-weight:700}
+
+/* Header */
+header{background:var(--sky);color:var(--onsky)}
+.top{display:flex;align-items:center;padding-block:10px 4px}
+.brand{display:flex;align-items:center;gap:9px;min-height:44px;font:700 24px Fredoka,sans-serif;color:inherit;text-decoration:none;margin-right:auto}
+.brand svg{width:36px;height:36px}
+.intro{padding-block:6px 20px}.intro p{font-size:17px;margin-top:8px;max-width:36em}
+.art{background:linear-gradient(#0000 calc(118% / 1.68),var(--soil) 0)}
+.art svg{display:block;height:168px;width:360px;max-width:100%;margin:auto}
+.tabs{display:flex;position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabs a{flex:1;display:grid;justify-items:center;gap:1px;padding:6px 2px;min-height:56px;border-radius:16px;color:var(--soft);text-decoration:none;font-weight:700;font-size:13px}
+.tabs svg{width:26px;height:26px;flex:none}
+.tabs a[aria-current]{background:var(--tint);color:var(--ink)}
+@media(min-width:720px){
+ body{padding-bottom:30px}
+ .tabs{position:static;border:0;background:none;padding:0;gap:4px}
+ .tabs a{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 10px;border-radius:22px;color:inherit;font-size:15px}
+ .tabs svg{width:21px;height:21px}
+ .tabs a[aria-current]{background:var(--onsky);color:var(--sky)}
+}
+main{padding-block:22px 40px;outline:none}
+section{margin-top:30px}section>h2{margin-bottom:8px}
+
+/* Controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:6px 20px;border-radius:24px;background:var(--acc);color:var(--onacc);font-weight:800;text-decoration:none}
+.btn.g{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.5;cursor:default}
+.lk{color:var(--acc);font-weight:800;padding:0;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:22px;padding:0 15px;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--line);background:var(--bg)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+input[type=text],input[type=date],select,textarea{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:10px 14px;font-size:16px}
+label.f{display:block;font-weight:800}label.f>*{margin-top:5px;font-weight:400}
+.box{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;border:2.5px solid var(--soft);background:var(--bg)}
+.box svg{width:20px;height:20px;opacity:0}
+[aria-checked=true] .box{background:var(--ok);border-color:var(--ok);color:var(--onok)}
+[aria-checked=true] .box svg{opacity:1}
+
+/* Tasks */
+.task{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.task .tick{width:48px;display:grid;place-items:center start}
+.task .open{flex:1;text-align:start;padding:11px 0;color:inherit;text-decoration:none;display:block}
+.task b{display:block;font-size:17px;line-height:1.25}
+.task small{display:block;color:var(--soft);font-size:14px;line-height:1.4;margin-top:2px}
+.task small.said{color:var(--ink)}
+.task .size{flex:none;align-self:center;font-size:14px;font-weight:700;color:var(--soft);padding-left:10px;text-align:end;max-width:6.5em;line-height:1.25}
+.task.done b{text-decoration:line-through;color:var(--soft)}
+.go{width:48px;display:grid;place-items:center start;color:var(--acc)}.go svg{width:30px;height:30px}
+.alert{background:var(--warn);color:var(--onwarn);border:2px solid var(--warnline);border-radius:20px;padding:16px 18px;margin-bottom:26px}
+.alert p{margin:6px 0 12px}.alert .btn{background:var(--onwarn);color:var(--warn)}.alert .lk{color:inherit;margin-left:8px}
+.ask{background:var(--card);border-radius:20px;padding:16px 18px;margin-top:22px}.ask .btn{margin-top:12px}
+details{margin-top:26px}
+summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:10px;font:600 20px Fredoka,sans-serif}
+summary::before{content:"";width:9px;height:9px;border:solid var(--soft);border-width:0 3px 3px 0;transform:rotate(-45deg);margin:0 4px}
+details[open]>summary::before{transform:rotate(45deg)}
+.push{display:block;width:100%;text-align:start;background:var(--card);border-radius:18px;padding:12px 16px;margin-top:10px;line-height:1.4}
+.push small{color:var(--soft);display:block;font-size:13px}
+
+/* Capture */
+.cap textarea{font-size:20px;line-height:1.35;min-height:92px;resize:none;border-width:2px;border-radius:18px}
+.cap .row{margin-top:10px;flex-wrap:nowrap}.cap .btn{flex:1}
+.ic{flex:none;width:52px;height:52px;border-radius:26px;background:var(--tint);display:grid;place-items:center;cursor:pointer}
+.ic svg{width:26px;height:26px}.ic:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.ic[aria-pressed=true]{background:var(--sun);color:var(--night)}
+.thumb{width:64px;height:64px;border-radius:14px;object-fit:cover;flex:none}
+.pre{display:flex;gap:12px;align-items:center;margin-top:10px}
+.req{padding:14px 0;border-bottom:1px solid var(--line)}
+.req .q{display:flex;gap:12px;align-items:start}
+.req .open{display:block;width:100%;text-align:start;padding:0;min-height:0;font-weight:800;font-size:17px;line-height:1.3}
+.req .btn{margin-top:10px}
+.ans{margin:8px 0 0 14px;padding:10px 14px;background:var(--card);border-radius:4px 16px 16px 16px}
+.ans b{display:block}
+.opt{display:block;width:100%;text-align:start;font:600 19px Fredoka,sans-serif;padding:12px 0;min-height:54px;border-top:1px solid var(--line)}
+.opt small{display:block;font:400 14px/1.35 "Nunito Sans",sans-serif;color:var(--soft)}
+.sub{padding:2px 0 16px}.sub form{display:flex;gap:8px;margin-top:10px;align-items:end}.sub form label{flex:1}.sub form.col{display:grid;align-items:stretch}
+
+/* Rounds */
+.round{display:flex;align-items:center;gap:16px;min-height:84px;padding:12px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.round svg{flex:none;width:52px;height:52px;padding:11px;border-radius:16px;background:var(--tint);color:var(--acc)}
+.round b{display:block;font:600 20px/1.2 Fredoka,sans-serif}.round small{display:block;font-size:15px;color:var(--soft);margin-top:3px;line-height:1.35}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;color:inherit;font-weight:800;text-decoration:none}.back svg{width:22px;height:22px;margin-left:-6px}
+
+/* Robots */
+.grid{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.grid th,.grid td{padding:0;vertical-align:middle;border-bottom:1px solid var(--line);text-align:start;font-weight:400}
+.grid thead th{padding:0 4px 8px;font-size:14px;line-height:1.25;font-weight:700;vertical-align:bottom}
+.grid thead th:first-child{width:30%}
+.name{width:100%;min-height:62px;text-align:start;padding:8px 0 0;font:600 19px/1.1 Fredoka,sans-serif}
+.name small{display:block;font:400 13px/1.3 "Nunito Sans",sans-serif;color:var(--soft);margin-top:2px}
+.grid .lk{font-size:14px}
+.cell{width:calc(100% - 6px);margin:4px 0 4px 6px;min-height:104px;border-radius:16px;padding:10px;text-align:start;display:grid;gap:5px;align-content:start;background:var(--card);line-height:1.2}
+.cell b{font-size:16px}.cell small{font-size:13px;color:var(--soft)}
+.cell[aria-checked=false]{background:var(--bg);box-shadow:inset 0 0 0 2px var(--acc)}
+.dash{text-align:center!important;color:var(--soft);font-size:24px}
+
+/* Snow */
+.zone{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.zone .cell{flex:1;margin:6px 0;min-height:78px;display:flex;align-items:center;gap:14px}
+.zone .cell[data-due=false]{box-shadow:none}.zone .cell span span,.zone strong,.zone small{display:block}
+.zone b{font:600 18px/1.2 Fredoka,sans-serif}.zone strong{font-size:15px;margin:2px 0}
+.zedit{padding:12px 0;border-bottom:1px solid var(--line)}.zedit .stepper{margin-top:6px}.zedit i{flex:1}.zedit span{min-width:3.200em;text-align:center;font-weight:800}
+[aria-disabled=true]{opacity:.35}
+.sim{border:1.5px dashed var(--soft);border-radius:20px;padding:16px 18px}
+
+/* Windows */
+.bar{height:16px;border-radius:8px;background:var(--tint);overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:8px;transition:width .35s}
+.count{font:600 30px/1 Fredoka,sans-serif}.count span{font-size:19px}
+.filters{display:grid;gap:8px;margin-top:20px}.filters .chip{flex:1 0 auto;padding:0 11px;font-size:15px}.filters .chips:first-child{display:grid;grid-template-columns:1fr 1fr}
+.batch{display:flex;gap:8px;margin:10px 0 4px}.batch>*{flex:1;font-size:15px;padding:4px 10px}
+.batch p{display:grid;place-items:center;color:var(--ok);font-weight:800;min-height:48px}
+.win{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--n),92px);gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:7px 0}
+.win .open{text-align:start;padding:4px 0;font-weight:800;line-height:1.25;min-height:52px}
+.win .open small{display:block;font-weight:600;font-size:13px;color:var(--soft)}
+.face{min-height:58px;border-radius:14px;padding:4px 6px;display:flex;align-items:center;gap:6px;text-align:start;font-size:13px;line-height:1.15;background:var(--card)}
+.face .box{width:26px;height:26px;border-radius:9px}
+.face.na{justify-content:center;font-size:20px;background:none;color:var(--soft)}
+.colh{border:0;padding:0;font-size:14px;font-weight:700}.colh span{padding-left:6px}
+.add{background:var(--card);border-radius:20px;padding:18px;margin-top:34px;display:grid;gap:12px}
+
+/* Sheets and toast */
+dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);width:min(520px,calc(100vw - 20px));max-height:calc(100dvh - 24px);padding:20px;margin:auto auto 10px}
+@media(min-width:720px){dialog{margin:auto}}
+dialog::backdrop{background:#081521b0}
+.dh{display:flex;gap:10px;align-items:start;justify-content:space-between;margin-bottom:8px}
+.dh h2{padding-top:8px;overflow-wrap:anywhere}
+.x{flex:none;width:44px;font-size:26px;line-height:1;border-radius:22px;background:var(--card)}
+dialog h3{margin:20px 0 8px}
+.step{display:flex;gap:12px;align-items:center;width:100%;text-align:start;min-height:50px}
+.step[aria-checked=true] span:last-child{text-decoration:line-through;color:var(--soft)}
+.hist li{padding:5px 0;border-bottom:1px solid var(--line)}
+.stepper{display:flex;align-items:center;gap:10px}.stepper button{width:48px;height:48px;border-radius:24px;background:var(--tint);font-size:24px;line-height:1}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 24px);background:var(--night);color:#fff;border-radius:26px;padding:4px 20px;min-height:50px;box-shadow:0 0 0 2px #ffffff40;line-height:1.3}
+#toast button{color:var(--sun);font-weight:800}
+@media(min-width:720px){#toast{bottom:20px}}
+footer{color:var(--soft);font-size:14px;padding-bottom:20px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style></head><body>
+<div id="mock"></div>
+<header id="head"></header>
+<main class="w" id="main" tabindex="-1"></main>
+<footer class="w" id="foot"></footer>
+<dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+/* ---------- Interface text: every word the app says is here; add a language by adding an object ---------- */
+const plural = (n, one, many) => `${n} ${n < 2 ? one : many}`;
+const STRINGS = { fr: {
+  app: 'Patente', locale: 'fr-CA', nav: 'Principal',
+  tabs: { home: 'Accueil', capture: 'Noter', rounds: 'Tournées' },
+  rounds: {
+    title: 'Les tournées', intro: 'Ce qui se fait morceau par morceau, à plusieurs.', back: 'Toutes les tournées',
+    names: { robots: 'Robots', windows: 'Fenêtres, printemps 2027', snow: 'Déneigement' },
+    robotsDone: 'Tout est fait', windowsDone: 'Tout est propre', snowNone: 'Rien à pelleter',
+  },
+  mock: { label: 'Maquette', seenBy: n => `Vu par ${n}`, seenHint: 'Changer de personne', theme: { auto: 'Auto', light: 'Clair', dark: 'Sombre' }, themeHint: 'Apparence' },
+  footer: "Maquette : la maison, les personnes et la date (17 avril 2027) sont fictives. Recharger la page remet tout à neuf.",
+  close: 'Fermer', undo: 'Annuler', choose: 'Choisir', you: 'Vous', none: 'Sans objet',
+  // Dates
+  today: "aujourd'hui", yesterday: 'hier', daysAgo: n => `il y a ${n} jours`, monthsAgo: n => `il y a ${n} mois`,
+  onDate: d => `le ${d}`, never: 'jamais',
+  sizes: { m15: '15 min', h1: '1 h', half: 'Une demi-journée', day: 'Une journée ou plus' },
+  sizesShort: { m15: '15 min', h1: '1 h', half: '½ journée', day: '1 jour et +' },
+  home: {
+    hello: n => `Bonjour ${n}`,
+    sum: (now, promised) => (now ? `${plural(now, 'chose', 'choses')} dont c'est le temps` : 'Rien à faire maintenant') + (promised ? `, ${plural(promised, 'promesse', 'promesses')} à tenir.` : '.'),
+    calm: ' Le reste peut attendre.', frostOnly: " Seul le gel ne peut pas attendre.",
+    time: "J'ai devant moi", timeHint: 'Touchez de nouveau pour tout revoir.',
+    now: "C'est le temps", promised: "Ce que j'ai promis", soon: 'Bientôt', later: 'Ça peut attendre', doneToday: "Fait aujourd'hui",
+    myRequests: "Ce que j'ai demandé",
+    nothing: 'Rien qui entre dans ce temps-là. Profitez-en!', noSize: n => `${plural(n, 'tâche', 'tâches')} sans durée : ouvrez-les pour en donner une.`,
+    nextStep: (s, z) => `Prochaine étape : ${s}${z ? ` (${z})` : ''}`,
+    askTitle: n => `${plural(n, 'note attend', 'notes attendent')} une réponse`, askText: 'Quand? Même « on ne le fera pas » est une bonne réponse.', askGo: 'Répondre',
+    robots: 'Faire la tournée des robots', robotsSub: n => `${plural(n, 'case', 'cases')} à cocher`,
+    windows: 'Laver les fenêtres', windowsSub: (d, t) => `${d} faces faites sur ${t}`, windowsStep: 'une pièce ou deux',
+    snow: 'Déneiger', snowSub: n => `${plural(n, 'zone', 'zones')} à faire`, snowSoon: 'Prévoir du déneigement demain matin', snowForecast: cm => `${cm} cm annoncés cette nuit`,
+    done: "C'est fait", see: 'Voir les étapes', checkLabel: t => `Marquer comme fait : ${t}`, uncheckLabel: t => `Remettre à faire : ${t}`,
+    push: "Les avis que l'app enverrait", pushNote: "Simulés ici. Un résumé par semaine, et un avis seul quand attendre causerait un dégât. Toucher un avis ouvre la tâche.",
+    pushAlert: "Patente, ce soir à 17 h", pushWeek: 'Patente, dimanche à 18 h', pushWeekText: (a, b) => `Cette semaine : ${plural(a, 'chose', 'choses')} à faire, ${plural(b, 'promesse', 'promesses')}. Le reste peut attendre.`,
+  },
+  task: {
+    steps: 'Étapes', last: d => `Fait la dernière fois ${d}`, size: 'Combien de temps?', sizeHint: 'Facultatif : sert au filtre de l\'accueil.',
+    doneToast: 'Fait! Une chose de moins à penser.', nextToast: n => `Fait! L'app en reparlera ${n}.`, undone: 'Remis à faire.', answer: 'La réponse', change: 'Changer la réponse', give: 'Répondre : quand?',
+    why: 'Pourquoi maintenant',
+  },
+  capture: {
+    title: 'Notez, oubliez', intro: "Une phrase ou une photo suffit. Le « quand » viendra plus tard.",
+    label: "Qu'est-ce qu'il y a à faire?", ph: 'La porte du garage grince…', save: "C'est noté", mic: 'Dicter', micOn: 'Écoute en cours', photo: 'Ajouter une photo', dropPhoto: 'Retirer la photo', photoAlt: 'Photo de la note',
+    dictated: 'La poignée de la salle de bain est lousse', photoOnly: 'Une photo, sans texte', saved: "C'est noté. Rien d'autre à faire.", empty: 'Écrivez un mot ou prenez une photo.',
+    inbox: 'Sans réponse', inboxNone: 'Tout a une réponse.', answered: 'Demandes et réponses',
+    when: 'Quand?', by: (n, d) => `Demandé par ${n}, ${d}`, byYou: d => `Noté par vous, ${d}`,
+    willAsk: n => `L'app demandera « quand? » à ${n} dimanche. Vous n'avez pas à le faire.`,
+    willAskYou: "L'app vous le redemandera dimanche.",
+  },
+  when: {
+    title: 'Quand?', optional: 'Rien ne presse : vous pouvez fermer et répondre plus tard.',
+    do: 'Je le fais', doSub: "C'est une promesse, l'app s'en souvient", notBefore: 'Pas avant', notBeforeSub: "L'app se tait jusque-là",
+    hire: 'On le fait faire', hireSub: 'La prochaine étape : appeler quelqu\'un', never: 'On ne le fera pas', neverSub: "C'est réglé, plus personne n'attend",
+    someday: 'Un jour', somedaySub: "Avec une date où l'app en reparle",
+    weekend: 'Cette fin de semaine', month: 'Ce mois-ci', date: 'Une date',
+    before: { summer: "L'été", autumn: "L'automne", spring: 'Le printemps 2028', payday: 'La prochaine paie', material: 'Le matériel livré' },
+    whoCall: 'Qui appeler?', whoCallPh: 'Un plombier, le voisin…', hireSave: "C'est la prochaine étape", call: w => `Appeler ${w}`, callUnknown: 'Trouver qui appeler',
+    why: 'Pourquoi? (facultatif)', whyPh: 'Trop cher pour ce que ça donne', neverSave: 'On ne le fera pas', review: "Quand en reparler?",
+    in3: 'Dans 3 mois', in6: 'Dans 6 mois', in12: 'Dans un an', saved: 'Répondu.',
+  },
+  // The answer as everyone in the household reads it, then what the app will do about it
+  said: {
+    weekend: 'Je le fais cette fin de semaine', month: 'Je le fais ce mois-ci', date: d => `Je le fais le ${d}`,
+    before: { summer: "Pas avant l'été", autumn: "Pas avant l'automne", spring: 'Pas avant le printemps 2028', payday: 'Pas avant la prochaine paie', material: 'Pas avant que le matériel soit livré' },
+    beforeDate: d => `Pas avant le ${d}`,
+    hire: s => `On le fait faire. Prochaine étape : ${s}`, never: r => `On ne le fera pas${r ? ` : ${r}` : ''}`, someday: d => `Un jour. On en reparle le ${d}`,
+  },
+  follow: {
+    you: w => `L'app vous le rappellera ${w}.`, other: (n, w) => `L'app le rappellera à ${n} ${w}. Vous n'avez pas à relancer.`,
+    never: "C'est réglé. L'app n'en reparlera plus.", quiet: w => `L'app se tait et en reparle ${w}.`,
+    weekend: 'demain matin', month: 'le 24 avril', summer: 'le 21 juin', autumn: 'le 22 septembre', spring: 'le 20 mars 2028', payday: 'le 29 avril', material: 'dans deux semaines : « Est-ce livré? »', hire: 'lundi, aux heures d\'ouverture',
+  },
+  robots: {
+    title: 'La tournée des robots', due: n => n ? `${plural(n, 'case', 'cases')} à cocher. N'importe qui peut le faire.` : 'Tout le monde est vide, plein et content.',
+    robot: 'Robot', steps: { dust: 'Vider la poussière', water: "Vider l'eau sale, remettre eau et savon" }, stepsShort: { dust: 'Poussière', water: 'Eau et savon' },
+    hint: 'Touchez un nom pour cocher toute sa ligne.', all: 'Toute la tournée est faite', allDone: "Tournée finie aujourd'hui",
+    time: "C'est le temps", done: a => `Fait, ${a}`, last: a => `Fait ${a}`, every: n => n === 1 ? 'chaque jour' : `aux ${n} jours`,
+    rowLabel: n => `${n} : cocher toute la ligne`, detail: 'Détail', detailLabel: n => `Détail de ${n}`, dash: n => `${n} ne lave pas les planchers`,
+    rhythm: 'Rythme', less: 'Plus souvent', more: 'Moins souvent', history: 'Dernières fois', did: (n, a) => `${n}, ${a}`,
+    checked: n => `${n} : fait aujourd'hui.`, unchecked: n => `${n} : retour à avant.`, allToast: 'Tournée faite.',
+  },
+  snow: {
+    title: 'Le déneigement', due: n => n ? `${plural(n, 'zone', 'zones')} à faire. N'importe qui peut cocher.` : 'Rien à pelleter pour le moment.',
+    forecast: cm => `${cm} cm cette nuit`, forecastText: 'Prévoir du temps demain matin.', noForecast: "Pas d'autre neige annoncée", noForecastText: "L'app surveille la météo et rouvrira la tournée au besoin.",
+    round: (cm, falls, today) => `Une seule tournée depuis ${today ? 'ce' : 'hier'} matin : ${cm} cm tombés${falls > 1 ? ` en ${falls} fois` : ''}.`, zones: 'Les zones',
+    todo: 'À faire', redo: 'À refaire', wait: 'Peut attendre', done: w => `Fait ${w}`, ground: (cm, min) => `${cm} cm au sol, à faire dès ${min} cm`, since: (cm, min) => `${cm} cm depuis, à refaire dès ${min} cm`, clear: min => `À refaire dès ${min} cm`,
+    at: (d, h, m) => `${d} à ${h} h${m ? ` ${String(m).padStart(2, '0')}` : ''}`, detail: 'Détail', detailLabel: n => `Détail de ${n}`, never: 'Pas encore faite dans cette tournée.',
+    edit: "Changer l'ordre et les seuils", editDone: 'Terminé', editHint: "Le seuil est la quantité de neige à partir de laquelle la zone est à faire.", up: n => `Monter ${n}`, down: n => `Descendre ${n}`, less: n => `Baisser le seuil de ${n}`, more: n => `Monter le seuil de ${n}`, cm: n => `${n} cm`,
+    checked: n => `${n} : fait.`, unchecked: n => `${n} : retour à avant.`,
+    sim: 'Pour essayer : faire neiger', simHint: 'Commande de la maquette seulement. Dans la vraie app, la météo le ferait.', simMore: '5 cm de plus', simNight: cm => `La nuit passe : ${cm} cm`,
+    fell: (cm, n) => `${cm} cm de plus. ${n ? `${plural(n, 'zone de plus', 'zones de plus')} à faire, dans la même tournée.` : 'Aucune zone de plus à faire.'}`,
+    push: 'Patente, ce soir à 19 h',
+  },
+  windows: {
+    title: 'Fenêtres, printemps 2027', faces: 'faces', of: (d, t) => [d, ` faces sur ${t}`], side: (l, d, t) => `${l} : ${d} sur ${t}`,
+    finished: "Tout est propre. On en reparle à l'automne.", artLabel: (d, t) => `La maison : ${d} faces propres sur ${t}`, artHint: 'Chaque fenêtre de la maison a deux vitres : à gauche l\'intérieur, à droite l\'extérieur. Elles s\'allument une fois propres.',
+    floors: { basement: 'Sous-sol', ground: 'Rez-de-chaussée', upper: 'Étage' }, allFloors: 'Partout', sides: { int: 'Intérieur', ext: 'Extérieur' }, both: 'Les deux',
+    filterFloor: 'Filtrer par étage', filterSide: 'Intérieur ou extérieur',
+    batch: { int: "Tout l'intérieur", ext: "Tout l'extérieur" }, batchLabel: (s, f) => `${s}, ${f} : tout cocher`, batchDone: { int: 'Intérieur fini', ext: 'Extérieur fini' },
+    batchToast: n => `${plural(n, 'face cochée', 'faces cochées')}. Décochez les exceptions.`,
+    missed: "Sautée l'automne dernier", fresh: 'nouvelle', doneOn: d => `faite ${d}`, lastOn: d => `à faire, dernière fois ${d}`, neverDone: 'à faire, jamais faite',
+    state: { todo: 'À faire', done: 'Faite', na: 'Sans objet' }, naHint: 'Une face sans objet sort du total.', lastDate: d => `Dernière fois : ${d}`, remove: 'Retirer cette fenêtre', removed: 'Fenêtre retirée.',
+    add: 'Ajouter des fenêtres', floor: 'Étage', list: 'Pièces et nombre de fenêtres', listPh: 'salon 2, cuisine 1', addHint: 'On peut aussi écrire « Rez-de-chaussée : salon 2, cuisine 1 ».',
+    preview: (n, names) => `${plural(n, 'fenêtre', 'fenêtres')}, ${2 * n} faces : ${names}`, addBtn: 'Ajouter', added: n => `${plural(n, 'fenêtre ajoutée', 'fenêtres ajoutées')}.`,
+  },
+} };
+const T = STRINGS.fr;
+
+/* ---------- Sample data (invented) ---------- */
+const TODAY = '2027-04-17'; // a Saturday
+const PEOPLE = { renaud: 'Renaud', simone: 'Simone', zoe: 'Zoé' };
+const ANSWERS = 'renaud'; // who the app asks « when? » (open design question: in the mock-up, always the same person)
+// bucket: alert | now | soon | later for tasks born from equipment; the others get theirs from their answer
+const TASKS = [
+  { id: 'hose', bucket: 'alert', title: "Fermer l'eau dehors et vider le boyau", headline: 'Gel cette nuit, −4 °C', why: "De l'eau qui gèle dans le tuyau peut le fendre dans le mur.", size: 'm15', next: 'au prochain gel',
+    steps: [['Fermer la valve au sous-sol'], ['Ouvrir le robinet dehors pour le vider'], ['Rentrer le boyau']] },
+  { id: 'filter', bucket: 'now', title: "Laver le filtre de l'échangeur d'air", note: 'Aux 3 mois', last: '2027-01-12', size: 'm15', next: 'en juillet' },
+  { id: 'spa', bucket: 'now', title: "Changer l'eau du spa", note: 'Aux 4 mois', last: '2026-12-13', size: 'half', next: 'en août',
+    steps: [['Couper le courant et vider'], ['Nettoyer la coque et les filtres'], ['Remplir'], ["Ajuster l'eau et repartir le chauffage"]] },
+  { id: 'gutters', bucket: 'soon', title: 'Vider les gouttières', note: 'Fin avril, par temps sec', last: '2026-11-07', size: 'half', next: 'en novembre' },
+  { id: 'rake', bucket: 'soon', title: 'Racler le gazon', note: 'Quand le terrain aura séché', last: '2026-05-02', size: 'half', next: 'au printemps 2028' },
+  { id: 'mow', bucket: 'soon', title: 'Première tonte', note: "Vers la mi-mai, selon la pousse", last: '2026-10-10', size: 'h1', next: 'une semaine plus tard' },
+  { id: 'spa-winter', bucket: 'later', title: "Préparer le spa pour l'hiver", note: "Ça peut attendre à l'automne", size: 'h1', next: "à l'automne 2028" },
+  { id: 'gate', by: 'simone', on: '2027-04-03', title: 'Réparer la barrière du jardin', size: 'h1', answer: { kind: 'do', when: 'weekend', who: 'renaud' } },
+  { id: 'porch', by: 'renaud', on: '2027-03-28', title: 'Teindre la galerie', size: 'day', answer: { kind: 'do', when: 'month', who: 'renaud' },
+    steps: [['Choisir la teinture', 'm15'], ['Sabler', 'half'], ['Première couche', 'half'], ['Deuxième couche', 'half']] },
+  { id: 'crack', by: 'simone', on: '2027-04-08', title: 'La fissure dans le solage', size: 'm15', answer: { kind: 'hire', step: 'Appeler pour une soumission', who: 'renaud' } },
+  { id: 'curtain', by: 'renaud', on: '2027-04-10', title: 'Raccourcir les rideaux du bureau', size: 'h1', answer: { kind: 'do', when: 'date', date: '2027-04-25', who: 'simone' } },
+  { id: 'shed', by: 'renaud', on: '2027-03-14', title: "Bâtir l'abri à bois", size: 'day', answer: { kind: 'notBefore', until: 'material', who: 'renaud' } },
+  { id: 'kitchen', by: 'simone', on: '2027-02-20', title: "Une cuisine d'été dans la cour", size: 'day', answer: { kind: 'someday', date: '2027-10-01', who: 'renaud' } },
+  { id: 'wallpaper', by: 'simone', on: '2027-03-30', title: 'Enlever la tapisserie du corridor', size: 'day', answer: { kind: 'never', reason: 'on aime mieux la garder', who: 'renaud' } },
+  { id: 'faucet', by: 'simone', on: '2027-04-16', title: "Le robinet de la cuisine goutte", answer: null },
+  { id: 'squeak', by: 'renaud', on: '2027-04-15', title: "La marche qui craque en haut de l'escalier", answer: null },
+];
+// log: newest first, [date, who]
+const ROBOTS = [
+  { id: 'gaston', name: 'Gaston', place: 'Sous-sol', steps: { dust: { every: 7, log: [['2027-04-15', 'zoe'], ['2027-04-07', 'renaud']] } } },
+  { id: 'fernande', name: 'Fernande', place: 'Cuisine, lave aussi', steps: { dust: { every: 2, log: [['2027-04-14', 'simone'], ['2027-04-12', 'renaud']] }, water: { every: 1, log: [['2027-04-15', 'simone'], ['2027-04-14', 'simone']] } } },
+  { id: 'huguette', name: 'Huguette', place: 'Salon, lave aussi', steps: { dust: { every: 4, log: [['2027-04-15', 'zoe'], ['2027-04-11', 'renaud']] }, water: { every: 3, log: [['2027-04-13', 'renaud'], ['2027-04-10', 'zoe']] } } },
+  { id: 'tiguy', name: 'Ti-Guy', place: 'Étage', steps: { dust: { every: 5, log: [['2027-04-16', 'renaud'], ['2027-04-11', 'zoe']] } } },
+];
+// Order and thresholds (cm) are placeholders, to be confirmed. fresh: cm on the zone since it was last cleared.
+// log: newest first, [minutes since the first midnight, who, cm cleared]
+const SNOW = {
+  clock: 10 * 60, forecast: 15, fallen: 6, falls: 1,
+  zones: [
+    { id: 'entry', name: 'Entrée', min: 3, fresh: 0, log: [[7 * 60 + 40, 'simone', 6]] },
+    { id: 'stairs', name: 'Escalier', min: 2, fresh: 0, log: [[7 * 60 + 55, 'zoe', 6]] },
+    { id: 'flat', name: "Chemin de l'appart", min: 3, fresh: 6, log: [] },
+    { id: 'garage', name: 'Devant les portes de garage', min: 5, fresh: 6, log: [] },
+    { id: 'parking', name: 'Stationnement de côté', min: 8, fresh: 6, log: [] },
+    { id: 'patio', name: 'Patio', min: 15, fresh: 6, log: [] },
+  ],
+};
+// face: [state, last date, missed last season]
+const W = (floor, name, int, ext) => ({ floor, name, int, ext });
+const F = 'todo', OCT = '2026-10-18', MAY = '2026-05-09', DONE = '2027-04-11';
+const WINDOWS = [
+  W('basement', 'Salle familiale 1', ['done', DONE], [F, OCT]), W('basement', 'Salle familiale 2', ['done', DONE], [F, OCT]), W('basement', 'Atelier', [F, MAY, true], ['na', null]),
+  W('ground', 'Salon 1', ['done', DONE], [F, OCT]), W('ground', 'Salon 2', ['done', DONE], [F, OCT]), W('ground', 'Cuisine', ['done', DONE], ['done', DONE]),
+  W('ground', 'Salle à manger 1', [F, OCT], [F, OCT]), W('ground', 'Salle à manger 2', [F, OCT], [F, MAY, true]), W('ground', 'Porte-patio', [F, OCT], ['done', DONE]),
+  W('upper', 'Grande chambre 1', [F, OCT], [F, OCT]), W('upper', 'Grande chambre 2', [F, OCT], [F, OCT]), W('upper', 'Chambre de Zoé', [F, OCT], [F, MAY, true]),
+  W('upper', 'Bureau', [F, OCT], [F, OCT]), W('upper', 'Salle de bain', [F, OCT], [F, MAY, true]),
+].map((w, i) => ({ ...w, id: `w${i}`, int: face(w.int), ext: face(w.ext) }));
+function face([state, last, missed = false]) { return { state, last, missed }; }
+
+/* ---------- State ---------- */
+let data = {
+  tasks: TASKS.map(t => ({ ...t, steps: (t.steps ?? []).map(([text, size]) => ({ text, size, done: false })) })),
+  robots: ROBOTS, windows: WINDOWS, snow: SNOW,
+};
+const ui = { me: 'renaud', theme: 'auto', time: null, floor: 'all', side: 'both', draft: '', photo: null, listening: false, sheet: null, whenOpen: null, addFloor: 'ground', addText: '', laterOpen: false, pushOpen: false, snowEdit: false };
+let nextId = 100;
+
+/* ---------- Helpers ---------- */
+const $ = (s, e = document) => e.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const nb = html => html.replace(/ ([:»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); // French non-breaking spaces
+const day = iso => new Date(`${iso}T12:00`);
+const daysSince = iso => Math.round((day(TODAY) - day(iso)) / 864e5);
+const dateText = (iso, month = 'long') => {
+  const d = day(iso), y = iso.slice(0, 4) === TODAY.slice(0, 4) ? '' : ` ${iso.slice(0, 4)}`;
+  return `${d.getDate() === 1 ? '1er' : d.getDate()} ${d.toLocaleDateString(T.locale, { month })}${y}`;
+};
+const monthText = iso => day(iso).toLocaleDateString(T.locale, { month: 'short', year: 'numeric' });
+const ago = iso => { const n = daysSince(iso); return n <= 0 ? T.today : n === 1 ? T.yesterday : n < 60 ? T.daysAgo(n) : T.monthsAgo(Math.round(n / 30.4)); };
+const who = p => p === ui.me ? T.you : PEOPLE[p];
+const addMonths = n => { const d = day(TODAY); d.setMonth(d.getMonth() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const RANK = { m15: 0, h1: 1, half: 2, day: 3 };
+const ICON = {
+  check: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4"><path d="M5 13l5 5 9-11"/></svg>',
+  home: '<path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6"/>', capture: '<path d="M5 19l1-4L16 5l3 3L9 18zM13 8l3 3"/>',
+  rounds: '<path d="M19.500 9A8 8 0 005 7.500M4.500 15A8 8 0 0019 16.500M5 3.500v4h4M19 20.500v-4h-4"/>', robots: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="9" r="2.5"/><path d="M8 16h8"/>', windows: '<path d="M5 3.500h14v17H5zM12 3.500v17M5 12h14"/>',
+  snow: '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500L12 7l2.500-2.500M9.500 19.500L12 17l2.500 2.500"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>', photo: '<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>', back: '<path d="M15 5l-7 7 7 7"/>',
+};
+const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+const box = `<span class="box">${ICON.check}</span>`;
+const LOGO = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 32L25 12l21 20v21H4z" fill="currentColor"/><path d="M46 40h5" stroke="currentColor" stroke-width="4"/><path d="M50 40c2-10 11-11 11-5s-6 5-11 5c5 0 11-1 11 5s-9 5-11-5z" fill="#ffc94d" stroke="currentColor" stroke-width="2"/><path d="M15 38l8 8 12-15" fill="none" stroke="#ffc94d" stroke-width="6"/></svg>';
+const chip = (act, value, on, label) => `<button class="chip" data-act="${act}" data-v="${value}" aria-pressed="${on}">${esc(label)}</button>`;
+
+/* ---------- Derived ---------- */
+const task = id => data.tasks.find(t => t.id === id);
+const bucketOf = t => {
+  if (t.done) return 'done';
+  if (t.bucket) return t.bucket;
+  if (!t.answer) return 'inbox';
+  return { do: 'promised', hire: 'promised', notBefore: 'later', someday: 'later', never: 'closed' }[t.answer.kind];
+};
+const tasksIn = b => data.tasks.filter(t => bucketOf(t) === b);
+const nextStep = t => t.steps.find(s => !s.done);
+const titleOf = t => t.title || T.capture.photoOnly;
+function said(a) {
+  if (a.kind === 'do') return a.when === 'date' ? T.said.date(dateText(a.date)) : T.said[a.when];
+  if (a.kind === 'notBefore') return a.until === 'date' ? T.said.beforeDate(dateText(a.date)) : T.said.before[a.until];
+  if (a.kind === 'hire') return T.said.hire(a.step);
+  if (a.kind === 'never') return T.said.never(a.reason);
+  return T.said.someday(dateText(a.date));
+}
+function follow(a) {
+  if (a.kind === 'never') return T.follow.never;
+  if (a.kind === 'notBefore') return T.follow.quiet(a.until === 'date' ? T.onDate(dateText(a.date)) : T.follow[a.until]);
+  if (a.kind === 'someday') return T.follow.quiet(T.onDate(dateText(a.date)));
+  const w = a.kind === 'hire' ? T.follow.hire : a.when === 'date' ? T.onDate(dateText(a.date)) : T.follow[a.when];
+  return a.who === ui.me ? T.follow.you(w) : T.follow.other(PEOPLE[a.who], w);
+}
+const isDue = s => !s.log.length || daysSince(s.log[0][0]) >= s.every;
+const isToday = s => s.log[0]?.[0] === TODAY;
+const zone = id => data.snow.zones.find(z => z.id === id);
+const zoneDue = z => z.fresh >= z.min;
+const dueZones = () => data.snow.zones.filter(zoneDue).length;
+const snowTime = at => { const days = Math.floor(data.snow.clock / 1440) - Math.floor(at / 1440), m = at % 1440; return T.snow.at(days === 0 ? T.today : days === 1 ? T.yesterday : T.daysAgo(days), Math.floor(m / 60), m % 60); };
+const dueCells = () => data.robots.flatMap(r => Object.values(r.steps)).filter(isDue).length;
+function progress(filter = () => true) {
+  let done = 0, total = 0;
+  for (const w of data.windows) for (const side of ['int', 'ext']) {
+    if (w[side].state === 'na' || !filter(w, side)) continue;
+    total++; if (w[side].state === 'done') done++;
+  }
+  return { done, total };
+}
+
+/* ---------- The house: one pane per face, lit when clean ---------- */
+function house() {
+  const { done, total } = progress();
+  const pane = f => f.state === 'done' ? '#ffc94d' : f.state === 'na' ? 'var(--stone)' : 'var(--pane)';
+  const floor = (key, x, width, y, h) => {
+    const list = data.windows.filter(w => w.floor === key), pitch = Math.min(30, width / Math.max(1, list.length)), pw = pitch * .74;
+    const start = x + (width - pitch * list.length) / 2;
+    return list.map((w, i) => { const px = start + i * pitch + (pitch - pw) / 2; return `<rect x="${px}" y="${y}" width="${pw / 2}" height="${h}" fill="${pane(w.int)}"/><rect x="${px + pw / 2}" y="${y}" width="${pw / 2}" height="${h}" fill="${pane(w.ext)}"/><path d="M${px} ${y}h${pw}v${h}h${-pw}zM${px + pw / 2} ${y}v${h}" fill="none" stroke="#fff" stroke-width="1.500"/>`; }).join('');
+  };
+  return `<div class="art"><svg viewBox="0 0 360 168" role="img" aria-label="${esc(T.windows.artLabel(done, total))}">
+<path d="M36 118V84" stroke="#6b4a33" stroke-width="7"/><circle cx="36" cy="66" r="25" fill="var(--soil)"/><circle cx="54" cy="80" r="15" fill="var(--soil)"/>
+<rect x="84" y="118" width="190" height="44" fill="var(--stone)"/><rect x="84" y="38" width="190" height="80" fill="var(--wall)"/>
+<rect x="222" y="6" width="16" height="30" fill="var(--stone)"/><path d="M70 42L179 2l109 40z" fill="var(--roof)"/><path d="M84 79h190" stroke="var(--stone)" stroke-width="2"/>
+<rect x="246" y="86" width="19" height="32" rx="2" fill="var(--roof)"/><circle cx="260" cy="103" r="1.800" fill="#ffc94d"/>
+<path d="M274 92h20" stroke="var(--onsky)" stroke-width="6"/><path d="M294 92c5-26 32-28 32-13s-18 13-32 13c14 0 32-2 32 13s-27 13-32-13z" fill="#ffc94d" stroke="var(--onsky)" stroke-width="3.500"/>
+${floor('upper', 90, 178, 49, 22)}${floor('ground', 90, 150, 88, 22)}${floor('basement', 90, 178, 130, 14)}</svg></div>`;
+}
+
+/* ---------- Screens ---------- */
+function taskRow(t) {
+  const step = t.answer?.kind === 'hire' ? { text: t.answer.step } : t.steps.length > 1 ? nextStep(t) : null;
+  const lines = [];
+  if (t.note) lines.push(`<small>${esc(t.note)}${t.last ? `, ${esc(T.task.last(ago(t.last)).toLowerCase())}` : ''}</small>`);
+  if (t.answer) lines.push(`<small class="said">${t.answer.who === ui.me ? '' : `${esc(PEOPLE[t.answer.who])} : `}${esc(said(t.answer))}</small>`);
+  if (t.answer && t.by !== ui.me) lines.push(`<small>${esc(T.capture.by(PEOPLE[t.by], ago(t.on)))}</small>`);
+  if (step && t.answer?.kind !== 'hire' && !t.done) lines.push(`<small>${esc(T.home.nextStep(step.text, T.sizes[step.size]))}</small>`);
+  return `<li class="task${t.done ? ' done' : ''}"><button class="tick" role="checkbox" aria-checked="${!!t.done}" data-act="done" data-v="${t.id}" aria-label="${esc((t.done ? T.home.uncheckLabel : T.home.checkLabel)(titleOf(t)))}">${box}</button>
+<button class="open" data-act="open" data-v="${t.id}"><b>${esc(titleOf(t))}</b>${t.done ? '' : lines.join('')}</button><span class="size">${t.done ? '' : esc(T.sizesShort[t.size] ?? '')}</span></li>`;
+}
+const linkRow = r => `<li class="task"><a class="go" href="#${r.href}" tabindex="-1" aria-hidden="true">${icon(r.href)}</a><a class="open" href="#${r.href}"><b>${esc(r.title)}</b><small>${esc(r.sub)}</small></a><span class="size">${esc(T.sizesShort[r.size])}</span></li>`;
+function home() {
+  const H = T.home, limit = ui.time && RANK[ui.time];
+  const alerts = tasksIn('alert'), mine = tasksIn('promised').filter(t => t.answer.who === ui.me), asked = tasksIn('promised').filter(t => t.answer.who !== ui.me && t.by === ui.me);
+  const due = dueCells(), win = progress(), now = tasksIn('now');
+  if (due) now.push({ href: 'robots', title: H.robots, sub: H.robotsSub(due), size: 'm15', steps: [] });
+  if (win.done < win.total) now.push({ href: 'windows', title: H.windows, sub: H.windowsSub(win.done, win.total), size: 'day', steps: [{ text: H.windowsStep, size: 'h1' }] });
+  const soon = tasksIn('soon'), zones = dueZones(), cm = data.snow.forecast;
+  if (zones) now.unshift({ href: 'snow', title: H.snow, sub: H.snowSub(zones) + (cm ? `, ${H.snowForecast(cm)}` : ''), size: 'h1', steps: [] });
+  else if (cm) soon.unshift({ href: 'snow', title: H.snowSoon, sub: H.snowForecast(cm), size: 'h1', steps: [] });
+  // A task shows when it fits in the time at hand, or when its next step does; the best use of that time first
+  const fit = list => ui.time === null ? list : list.filter(t => RANK[t.size] <= limit || RANK[nextStep(t)?.size] <= limit).sort((a, b) => (RANK[b.size] <= limit) - (RANK[a.size] <= limit) || RANK[b.size] - RANK[a.size]);
+  const row = t => t.href ? linkRow(t) : taskRow(t);
+  const section = (title, list) => { const l = fit(list); return l.length ? `<section><h2>${esc(title)}</h2><ul>${l.map(row).join('')}</ul></section>` : ''; };
+  const sections = section(H.now, now) + section(H.promised, mine) + section(H.soon, soon);
+  const noSize = ui.time ? mine.filter(t => !t.size).length : 0;
+  const inbox = ui.me === ANSWERS ? tasksIn('inbox').length : 0, later = fit(tasksIn('later')), done = tasksIn('done');
+  return {
+    head: `<div class="w intro"><h1>${esc(H.hello(PEOPLE[ui.me]))}</h1><p>${esc(H.sum(now.length, mine.length) + (alerts.length ? H.frostOnly : H.calm))}</p></div>${house()}`,
+    main: alerts.map(t => `<div class="alert"><h2>${esc(t.headline)}</h2><p><b>${esc(t.title)}.</b> ${esc(t.why)}</p><button class="btn" data-act="done" data-v="${t.id}">${esc(H.done)}</button><button class="lk" data-act="open" data-v="${t.id}">${esc(H.see)}</button></div>`).join('')
+      + `<h2 id="time-h" style="margin-bottom:10px">${esc(H.time)}</h2><div class="chips" role="group" aria-labelledby="time-h">${Object.entries(T.sizes).map(([k, l]) => chip('time', k, ui.time === k, l)).join('')}</div>${ui.time ? `<p class="soft small" style="margin-top:8px">${esc(H.timeHint)}</p>` : ''}`
+      + (inbox ? `<div class="ask"><h3>${esc(H.askTitle(inbox))}</h3><p class="soft">${esc(H.askText)}</p><a class="btn g" href="#capture">${esc(H.askGo)}</a></div>` : '')
+      + (sections || `<section><p>${esc(H.nothing)}</p></section>`)
+      + (noSize ? `<p class="soft small" style="margin-top:12px">${esc(H.noSize(noSize))}</p>` : '')
+      + section(H.myRequests, asked)
+      + (later.length ? `<details data-keep="laterOpen"${ui.laterOpen ? ' open' : ''}><summary>${esc(H.later)} (${later.length})</summary><ul>${later.map(row).join('')}</ul></details>` : '')
+      + (done.length ? `<section><h2>${esc(H.doneToday)}</h2><ul>${done.map(taskRow).join('')}</ul></section>` : '')
+      + `<details data-keep="pushOpen"${ui.pushOpen ? ' open' : ''}><summary>${esc(H.push)}</summary><p class="soft small">${esc(H.pushNote)}</p>`
+      + alerts.map(t => `<button class="push" data-act="open" data-v="${t.id}"><small>${esc(H.pushAlert)}</small><b>${esc(t.headline)}</b><br>${esc(t.title)}</button>`).join('')
+      + (cm ? `<a class="push" href="#snow" style="color:inherit;text-decoration:none"><small>${esc(T.snow.push)}</small><b>${esc(T.snow.forecast(cm))}</b><br>${esc(T.snow.forecastText)}</a>` : '')
+      + `<a class="push" href="#home" data-act="top" style="color:inherit;text-decoration:none"><small>${esc(H.pushWeek)}</small>${esc(H.pushWeekText(now.length, mine.length))}</a></details>`,
+  };
+}
+const byLine = t => t.by === ui.me ? T.capture.byYou(ago(t.on)) : T.capture.by(PEOPLE[t.by], ago(t.on));
+const photo = (src, cls = 'thumb') => src ? `<img class="${cls}" src="${src}" alt="${esc(T.capture.photoAlt)}">` : '';
+function capture() {
+  const C = T.capture;
+  // What someone else asked comes first
+  const inbox = tasksIn('inbox').sort((a, b) => (a.by === ui.me) - (b.by === ui.me) || b.on.localeCompare(a.on));
+  const answered = data.tasks.filter(t => t.answer && !t.done).sort((a, b) => (b.answeredAt ?? 0) - (a.answeredAt ?? 0) || (b.by === 'simone') - (a.by === 'simone'));
+  const req = t => `<li class="req"><div class="q">${photo(t.photo)}<div style="flex:1"><button class="open" data-act="open" data-v="${t.id}">${esc(titleOf(t))}</button><p class="soft small">${esc(byLine(t))}</p></div></div>`;
+  return {
+    head: `<div class="w intro"><h1>${esc(C.title)}</h1><p>${esc(C.intro)}</p></div>`,
+    main: `<form class="cap" data-form="capture"><label class="f">${esc(C.label)}<textarea id="note" rows="2" enterkeyhint="done" placeholder="${esc(C.ph)}">${esc(ui.draft)}</textarea></label>
+${ui.photo ? `<div class="pre">${photo(ui.photo)}<button type="button" class="lk" data-act="drop-photo">${esc(C.dropPhoto)}</button></div>` : ''}
+<div class="row"><button type="button" class="ic" data-act="mic" aria-pressed="${ui.listening}" aria-label="${esc(ui.listening ? C.micOn : C.mic)}">${icon('mic')}</button>
+<label class="ic">${icon('photo')}<span class="sr">${esc(C.photo)}</span><input class="sr" type="file" accept="image/*" id="photo"></label><button class="btn">${esc(C.save)}</button></div></form>
+<section><h2>${esc(C.inbox)}</h2>${inbox.length ? `<ul>${inbox.map(t => `${req(t)}<button class="btn g" data-act="when" data-v="${t.id}" aria-label="${esc(`${C.when} ${titleOf(t)}`)}">${esc(C.when)}</button>${t.by === ui.me ? `<p class="soft small" style="margin-top:8px">${esc(ui.me === ANSWERS ? C.willAskYou : C.willAsk(PEOPLE[ANSWERS]))}</p>` : ''}</li>`).join('')}</ul>` : `<p class="soft">${esc(C.inboxNone)}</p>`}</section>
+<section><h2>${esc(C.answered)}</h2><ul>${answered.map(t => `${req(t)}<div class="ans"><b>${esc(who(t.answer.who))} : ${esc(said(t.answer))}</b><span class="soft small">${esc(follow(t.answer))}</span></div></li>`).join('')}</ul></section>`,
+  };
+}
+// The list of rounds: add one here (gutters, spa…) with its screen in SCREENS, its icon and its name
+const ROUNDS = {
+  robots: () => { const n = dueCells(); return n ? T.home.robotsSub(n) : T.rounds.robotsDone; },
+  windows: () => { const { done, total } = progress(); return done < total ? T.home.windowsSub(done, total) : T.rounds.windowsDone; },
+  snow: () => { const n = dueZones(), cm = data.snow.forecast; return (n ? T.home.snowSub(n) : T.rounds.snowNone) + (cm ? `, ${T.snow.forecast(cm)}` : ''); },
+};
+function rounds() {
+  const R = T.rounds;
+  return {
+    head: `<div class="w intro"><h1>${esc(R.title)}</h1><p>${esc(R.intro)}</p></div>`,
+    main: `<ul>${Object.entries(ROUNDS).map(([k, state]) => `<li><a class="round" href="#${k}">${icon(k)}<span><b>${esc(R.names[k])}</b><small>${esc(state())}</small></span></a></li>`).join('')}</ul>`,
+  };
+}
+function robots() {
+  const R = T.robots, due = dueCells(), all = data.robots.every(r => Object.values(r.steps).every(isToday));
+  const cell = (r, k) => {
+    const s = r.steps[k];
+    if (!s) return `<td class="dash"><span aria-hidden="true">–</span><span class="sr">${esc(R.dash(r.name))}</span></td>`;
+    const late = isDue(s), last = s.log[0] ? ago(s.log[0][0]) : T.never, text = late ? `${R.time}. ${R.last(last)}` : R.done(last);
+    return `<td><button class="cell" role="checkbox" aria-checked="${!late}" data-act="cell" data-v="${r.id}" data-step="${k}" aria-label="${esc(`${r.name}, ${R.steps[k]}. ${text}, ${R.every(s.every)}`)}">${box}<b>${esc(late ? R.time : R.done(last))}</b><small>${late ? `${esc(R.last(last))}, ` : ''}${esc(R.every(s.every))}</small></button></td>`;
+  };
+  return {
+    head: `<div class="w intro"><h1>${esc(R.title)}</h1><p>${esc(R.due(due))}</p></div>`,
+    main: `<p class="soft" style="margin-bottom:14px">${esc(R.hint)}</p><table class="grid"><thead><tr><th scope="col"><span class="sr">${esc(R.robot)}</span></th>${Object.values(R.steps).map(s => `<th scope="col" style="padding-left:8px">${esc(s)}</th>`).join('')}</tr></thead><tbody>
+${data.robots.map(r => `<tr><th scope="row"><button class="name" data-act="robot-row" data-v="${r.id}" aria-label="${esc(R.rowLabel(r.name))}">${esc(r.name)}<small>${esc(r.place)}</small></button><button class="lk" data-act="robot" data-v="${r.id}" aria-label="${esc(R.detailLabel(r.name))}">${esc(R.detail)}</button></th>${cell(r, 'dust')}${cell(r, 'water')}</tr>`).join('')}</tbody></table>
+<p style="margin-top:20px"><button class="btn wide" data-act="robots-all"${all ? ' disabled' : ''}>${esc(all ? R.allDone : R.all)}</button></p>`,
+  };
+}
+function snow() {
+  const S = T.snow, d = data.snow;
+  const row = z => {
+    const due = zoneDue(z), last = z.log[0] && S.done(snowTime(z.log[0][0]));
+    const state = due ? (last ? S.redo : S.todo) : last ?? S.wait;
+    const more = !last ? S.ground(z.fresh, z.min) : due ? `${last}, ${S.since(z.fresh, z.min)}` : z.fresh ? S.since(z.fresh, z.min) : S.clear(z.min);
+    return `<li class="zone"><button class="cell" role="checkbox" aria-checked="${!due && !!last}" data-act="zone" data-v="${z.id}" data-due="${due}" aria-label="${esc(`${z.name}. ${state}. ${more}`)}">${box}<span><b>${esc(z.name)}</b><strong>${esc(state)}</strong><small>${esc(more)}</small></span></button><button class="lk" data-act="zone-detail" data-v="${z.id}" aria-label="${esc(S.detailLabel(z.name))}">${esc(S.detail)}</button></li>`;
+  };
+  const small = (act, z, dir, sign, label, off) => `<button data-act="${act}" data-v="${z.id}" data-d="${dir}" aria-label="${esc(label)}"${off ? ' aria-disabled="true"' : ''}>${sign}</button>`;
+  const editRow = (z, i) => `<li class="zedit"><b>${i + 1}. ${esc(z.name)}</b><div class="stepper">${small('zone-move', z, -1, '↑', S.up(z.name), i === 0)}${small('zone-move', z, 1, '↓', S.down(z.name), i === d.zones.length - 1)}<i></i>${small('zone-min', z, -1, '−', S.less(z.name), z.min === 1)}<span aria-live="polite">${esc(S.cm(z.min))}</span>${small('zone-min', z, 1, '+', S.more(z.name), z.min === 40)}</div></li>`;
+  return {
+    head: `<div class="w intro"><h1>${esc(S.title)}</h1><p>${esc(S.due(dueZones()))}</p></div>`,
+    main: `<div class="ask" style="margin-top:0"><h2>${esc(d.forecast ? S.forecast(d.forecast) : S.noForecast)}</h2><p>${esc(d.forecast ? S.forecastText : S.noForecastText)}</p></div>
+<section><h2>${esc(S.zones)}</h2><p class="soft">${esc(ui.snowEdit ? S.editHint : S.round(d.fallen, d.falls, d.clock < 1440))}</p><ul style="margin-top:10px">${d.zones.map(ui.snowEdit ? editRow : row).join('')}</ul>
+<button class="btn g wide" style="margin-top:14px" data-act="snow-edit" aria-pressed="${ui.snowEdit}">${esc(ui.snowEdit ? S.editDone : S.edit)}</button></section>
+<section class="sim"><h3>${esc(S.sim)}</h3><p class="soft small">${esc(S.simHint)}</p><div class="chips" style="margin-top:10px"><button class="chip" data-act="snowfall" data-v="5">${esc(S.simMore)}</button>${d.forecast ? `<button class="chip" data-act="snowfall" data-v="night">${esc(S.simNight(d.forecast))}</button>` : ''}</div></section>`,
+  };
+}
+const sidesShown = () => ui.side === 'both' ? ['int', 'ext'] : [ui.side];
+function windows() {
+  const V = T.windows, { done, total } = progress(), sides = sidesShown();
+  const faceBtn = (w, side) => {
+    const f = w[side], label = `${w.name}, ${V.sides[side].toLowerCase()}`;
+    if (f.state === 'na') return `<button class="face na" data-act="window" data-v="${w.id}" aria-label="${esc(`${label} : ${T.none}`)}">–</button>`;
+    const on = f.state === 'done', text = on ? (daysSince(f.last) ? dateText(f.last, 'short') : T.today) : f.last ? monthText(f.last) : V.fresh;
+    const full = on ? V.doneOn(daysSince(f.last) ? T.onDate(dateText(f.last)) : T.today) : f.last ? V.lastOn(T.onDate(dateText(f.last))) : V.neverDone;
+    return `<button class="face" role="checkbox" aria-checked="${on}" data-act="face" data-v="${w.id}" data-side="${side}" aria-label="${esc(`${label} : ${full}`)}">${box}<span>${esc(text)}</span></button>`;
+  };
+  const block = floor => {
+    const missed = w => sides.some(s => w[s].missed && w[s].state !== 'na');
+    const list = data.windows.filter(w => w.floor === floor).sort((a, b) => missed(b) - missed(a));
+    if (!list.length) return '';
+    const batch = s => { const p = progress((w, side) => w.floor === floor && side === s); return p.done < p.total ? `<button class="btn g" data-act="batch" data-v="${floor}" data-side="${s}" aria-label="${esc(V.batchLabel(V.batch[s], V.floors[floor]))}">${esc(V.batch[s])}</button>` : `<p>${esc(V.batchDone[s])}</p>`; };
+    const p = progress((w, s) => w.floor === floor && sides.includes(s));
+    return `<section style="--n:${sides.length}"><h2>${esc(V.floors[floor])} <span class="soft small">${p.done}/${p.total}</span></h2><div class="batch">${sides.map(batch).join('')}</div>
+<div class="win colh" aria-hidden="true"><i></i>${sides.map(s => `<span>${esc(V.sides[s])}</span>`).join('')}</div>
+${list.map(w => `<div class="win"><button class="open" data-act="window" data-v="${w.id}">${esc(w.name)}${missed(w) ? `<small>${esc(V.missed)}</small>` : ''}</button>${sides.map(s => faceBtn(w, s)).join('')}</div>`).join('')}</section>`;
+  };
+  const side = s => { const p = progress((w, x) => x === s); return V.side(V.sides[s], p.done, p.total); }, [n, rest] = V.of(done, total);
+  return {
+    head: `<div class="w intro"><h1>${esc(V.title)}</h1></div>${house()}`,
+    main: `<p class="count">${n}<span>${esc(rest)}</span></p><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-label="${esc(V.faces)}"><i style="width:${total ? done / total * 100 : 0}%"></i></div>
+<p class="soft">${done === total && total ? esc(V.finished) : `${esc(side('int'))}. ${esc(side('ext'))}.`}</p><p class="soft small" style="margin-top:6px">${esc(V.artHint)}</p>
+<div class="filters"><div class="chips" role="group" aria-label="${esc(V.filterFloor)}">${chip('floor', 'all', ui.floor === 'all', V.allFloors)}${Object.entries(V.floors).map(([k, l]) => chip('floor', k, ui.floor === k, l)).join('')}</div>
+<div class="chips" role="group" aria-label="${esc(V.filterSide)}">${chip('side', 'both', ui.side === 'both', V.both)}${Object.entries(V.sides).map(([k, l]) => chip('side', k, ui.side === k, l)).join('')}</div></div>
+${Object.keys(V.floors).filter(f => ui.floor === 'all' || ui.floor === f).map(block).join('')}
+<form class="add" data-form="add-windows"><h2>${esc(V.add)}</h2><label class="f">${esc(V.floor)}<select id="add-floor">${Object.entries(V.floors).map(([k, l]) => `<option value="${k}"${ui.addFloor === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+<label class="f">${esc(V.list)}<input type="text" id="add-text" placeholder="${esc(V.listPh)}" value="${esc(ui.addText)}" autocomplete="off"></label><p class="soft small" id="add-preview" aria-live="polite">${esc(addPreview())}</p><button class="btn">${esc(V.addBtn)}</button></form>`,
+  };
+}
+
+/* « Rez-de-chaussée : salon 2, cuisine 1 » → the floor and one name per window */
+const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function parseWindows() {
+  let floor = ui.addFloor, text = ui.addText;
+  const cut = text.indexOf(':');
+  if (cut >= 0) {
+    const key = Object.entries(T.windows.floors).find(([, l]) => plain(l) === plain(text.slice(0, cut)))?.[0];
+    if (key) floor = key;
+    text = text.slice(cut + 1);
+  }
+  const names = [], taken = data.windows.filter(w => w.floor === floor).map(w => w.name);
+  for (const part of text.split(/[,;\n]/)) {
+    const [, room, n] = part.trim().match(/^(.*?)\s*(\d*)$/);
+    if (!room) continue;
+    const name = room[0].toUpperCase() + room.slice(1), count = Math.min(30, n === '' ? 1 : +n);
+    const same = () => [...taken, ...names].filter(x => x === name || x.replace(/ \d+$/, '') === name).length;
+    const numbered = count > 1 || same() > 0;
+    for (let i = 0; i < count; i++) names.push(numbered ? `${name} ${same() + 1}` : name);
+  }
+  return { floor, names };
+}
+const addPreview = () => { const { floor, names } = parseWindows(); return names.length ? `${T.windows.floors[floor]}, ${T.windows.preview(names.length, names.join(', '))}` : T.windows.addHint; };
+
+/* ---------- Sheets ---------- */
+const sheetHead = title => `<div class="dh"><h2 id="dlg-title">${esc(title)}</h2><button class="x" data-act="close" aria-label="${esc(T.close)}">×</button></div>`;
+const dateForm = (name, label) => `<form data-form="${name}"><label class="f">${esc(label)}<input type="date" name="date" min="${TODAY}" required></label><button class="btn">${esc(T.choose)}</button></form>`;
+const SHEETS = {
+  task(id) {
+    const t = task(id), K = T.task;
+    return sheetHead(titleOf(t)) + (t.photo ? photo(t.photo, '" style="width:100%;max-height:240px;object-fit:cover;border-radius:16px') : '')
+      + (t.by ? `<p class="soft">${esc(byLine(t))}</p>` : '') + (t.why ? `<h3>${esc(K.why)}</h3><p>${esc(t.why)}</p>` : '')
+      + (t.note ? `<p>${esc(t.note)}. ${t.last ? `${esc(K.last(ago(t.last)))}, ${esc(T.onDate(dateText(t.last)))}.` : ''}</p>` : '')
+      + (t.by ? t.answer ? `<div class="ans" style="margin-left:0"><b>${esc(who(t.answer.who))} : ${esc(said(t.answer))}</b><span class="soft small">${esc(follow(t.answer))}</span></div><button class="lk" data-act="when" data-v="${id}">${esc(K.change)}</button>` : `<button class="btn g" style="margin-top:12px" data-act="when" data-v="${id}">${esc(K.give)}</button>` : '')
+      + (t.steps.length ? `<h3>${esc(K.steps)}</h3>${t.steps.map((s, i) => `<button class="step" role="checkbox" aria-checked="${s.done}" data-act="step" data-v="${id}" data-i="${i}">${box}<span>${esc(s.text)}${s.size ? ` <span class="soft small">${esc(T.sizes[s.size])}</span>` : ''}</span></button>`).join('')}` : '')
+      + `<h3 id="size-h">${esc(K.size)}</h3><div class="chips" role="group" aria-labelledby="size-h">${Object.entries(T.sizes).map(([k, l]) => chip('size', k, t.size === k, l)).join('')}</div><p class="soft small" style="margin-top:6px">${esc(K.sizeHint)}</p>`
+      + (t.done ? '' : `<p style="margin-top:20px"><button class="btn wide" data-act="done" data-v="${id}">${esc(T.home.done)}</button></p>`);
+  },
+  when(id) {
+    const N = T.when, sub = {
+      do: () => `<div class="chips">${chip('a-do', 'weekend', false, N.weekend)}${chip('a-do', 'month', false, N.month)}</div>${dateForm('do-date', N.date)}`,
+      notBefore: () => `<div class="chips">${Object.entries(N.before).map(([k, l]) => chip('a-before', k, false, l)).join('')}</div>${dateForm('before-date', N.date)}`,
+      hire: () => `<form class="col" data-form="hire"><label class="f">${esc(N.whoCall)}<input type="text" name="who" placeholder="${esc(N.whoCallPh)}" autocomplete="off"></label><button class="btn">${esc(N.hireSave)}</button></form>`,
+      never: () => `<form class="col" data-form="never"><label class="f">${esc(N.why)}<input type="text" name="reason" placeholder="${esc(N.whyPh)}" autocomplete="off"></label><button class="btn">${esc(N.neverSave)}</button></form>`,
+      someday: () => `<p style="margin-bottom:8px"><b>${esc(N.review)}</b></p><div class="chips">${chip('a-someday', 3, false, N.in3)}${chip('a-someday', 6, false, N.in6)}${chip('a-someday', 12, false, N.in12)}</div>${dateForm('someday-date', N.date)}`,
+    };
+    return sheetHead(N.title) + `<p style="margin-bottom:4px"><b>${esc(titleOf(task(id)))}</b></p><p class="soft small" style="margin-bottom:12px">${esc(N.optional)}</p>`
+      + Object.keys(sub).map(k => `<button class="opt" data-act="when-kind" data-v="${k}" aria-expanded="${ui.whenOpen === k}">${esc(N[k])}<small>${esc(N[`${k}Sub`])}</small></button>${ui.whenOpen === k ? `<div class="sub">${sub[k]()}</div>` : ''}`).join('');
+  },
+  robot(id) {
+    const r = data.robots.find(x => x.id === id), R = T.robots;
+    return sheetHead(r.name) + `<p class="soft">${esc(r.place)}</p>` + Object.entries(r.steps).map(([k, s]) => `<h3>${esc(R.steps[k])}</h3>
+<div class="stepper"><button data-act="rhythm" data-v="${id}" data-step="${k}" data-d="-1" aria-label="${esc(`${R.less} : ${R.stepsShort[k]}`)}">−</button><b aria-live="polite">${esc(R.every(s.every))}</b><button data-act="rhythm" data-v="${id}" data-step="${k}" data-d="1" aria-label="${esc(`${R.more} : ${R.stepsShort[k]}`)}">+</button></div>
+<p class="soft small" style="margin-top:12px">${esc(R.history)}</p><ul class="hist">${s.log.slice(0, 4).map(([d, p]) => `<li>${esc(R.did(who(p), ago(d)))}</li>`).join('')}</ul>`).join('');
+  },
+  zone(id) {
+    const z = zone(id), S = T.snow;
+    return sheetHead(z.name) + `<p>${esc(z.log.length ? S.since(z.fresh, z.min) : S.ground(z.fresh, z.min))}</p><h3>${esc(T.robots.history)}</h3>`
+      + (z.log.length ? `<ul class="hist">${z.log.map(([at, p]) => `<li>${esc(T.robots.did(who(p), snowTime(at)))}</li>`).join('')}</ul>` : `<p class="soft">${esc(S.never)}</p>`);
+  },
+  window(id) {
+    const w = data.windows.find(x => x.id === id), V = T.windows;
+    return sheetHead(w.name) + `<p class="soft">${esc(V.floors[w.floor])}</p>` + ['int', 'ext'].map(s => `<h3>${esc(V.sides[s])}</h3><div class="chips" role="group" aria-label="${esc(V.sides[s])}">${Object.entries(V.state).map(([k, l]) => `<button class="chip" data-act="face-state" data-v="${k}" data-side="${s}" aria-pressed="${w[s].state === k}">${esc(l)}</button>`).join('')}</div><p class="soft small" style="margin-top:6px">${esc(V.lastDate(w[s].last ? dateText(w[s].last) : T.never))}</p>`).join('')
+      + `<p class="soft small" style="margin-top:14px">${esc(V.naHint)}</p><button class="lk" data-act="window-remove">${esc(V.remove)}</button>`;
+  },
+};
+
+/* ---------- Drawing ---------- */
+const TABS = ['home', 'capture', 'rounds'];
+const SCREENS = { home, capture, rounds, robots, windows, snow };
+const route = () => SCREENS[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
+// The control in use keeps the focus when its part of the page is drawn again
+const focusKey = () => { const e = document.activeElement; if (!e || e === document.body) return null; if (e.id) return `#${e.id}`; const d = e.dataset; return d.act ? `[data-act="${d.act}"]${['v', 'side', 'step', 'i', 'd'].filter(k => d[k] !== undefined).map(k => `[data-${k}="${d[k]}"]`).join('')}` : null; };
+function draw() {
+  const at = route(), tab = ROUNDS[at] ? 'rounds' : at, key = focusKey(), s = SCREENS[at]();
+  document.documentElement.dataset.theme = ui.theme;
+  $('#mock').innerHTML = nb(`<div class="w"><span>${esc(T.mock.label)}</span><button data-act="me" title="${esc(T.mock.seenHint)}">${esc(T.mock.seenBy(PEOPLE[ui.me]))}</button><button data-act="theme" aria-label="${esc(`${T.mock.themeHint} : ${T.mock.theme[ui.theme]}`)}">${esc(T.mock.theme[ui.theme])}</button></div>`);
+  $('#head').innerHTML = nb(`<div class="w top"><a class="brand" href="#home">${LOGO}${esc(T.app)}</a><nav class="tabs" aria-label="${esc(T.nav)}">${TABS.map(k => `<a href="#${k}"${k === tab ? ` aria-current="${k === at ? 'page' : 'true'}"` : ''}>${icon(k)}${esc(T.tabs[k])}</a>`).join('')}</nav></div>${tab === at ? '' : `<div class="w"><a class="back" href="#${tab}">${icon('back')}${esc(T.rounds.back)}</a></div>`}${s.head}`);
+  $('#main').innerHTML = nb(s.main);
+  $('#foot').textContent = nb(T.footer);
+  const dlg = $('#dlg');
+  if (ui.sheet) { dlg.innerHTML = nb(SHEETS[ui.sheet.type](ui.sheet.id)); if (!dlg.open) dlg.showModal(); }
+  else if (dlg.open) dlg.close();
+  if (key) $(key, ui.sheet ? dlg : document)?.focus({ preventScroll: true });
+}
+function sheet(type, id) { ui.sheet = type && { type, id }; draw(); $('#dlg').scrollTop = 0; }
+
+let toastTimer;
+function toast(text, undo) {
+  const el = $('#toast');
+  el.innerHTML = nb(`<span>${esc(text)}</span>${undo ? `<button data-act="undo">${esc(T.undo)}</button>` : ''}`);
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 6000);
+}
+let before = null;
+/** Changes the data, draws, and offers to undo. */
+function change(fn, text) {
+  const snapshot = structuredClone(data);
+  fn();
+  if (text) before = snapshot;
+  draw();
+  if (text) toast(text, true);
+}
+function answer(a) {
+  const id = ui.sheet.id;
+  ui.sheet = null; ui.whenOpen = null;
+  change(() => { const t = task(id); t.answer = { ...a, who: ui.me }; t.answeredAt = Date.now(); }, `${T.when.saved} ${follow({ ...a, who: ui.me })}`);
+}
+const mark = s => { if (!isToday(s)) s.log.unshift([TODAY, ui.me]); };
+const setFace = (f, state) => {
+  if (state === 'done' && f.state !== 'done') { f.prev = f.last; f.last = TODAY; }
+  if (state !== 'done' && f.state === 'done' && f.prev !== undefined) { f.last = f.prev; delete f.prev; }
+  f.state = state;
+};
+
+/* ---------- Actions ---------- */
+const ACTIONS = {
+  me() { ui.me = ui.me === 'renaud' ? 'simone' : 'renaud'; draw(); },
+  theme() { ui.theme = { auto: 'light', light: 'dark', dark: 'auto' }[ui.theme]; draw(); },
+  undo() { if (before) { data = before; before = null; } $('#toast').hidden = true; draw(); },
+  close() { sheet(null); },
+  top() { scrollTo(0, 0); },
+  time({ v }) { ui.time = ui.time === v ? null : v; draw(); },
+  open({ v }) { sheet('task', v); },
+  when({ v }) { ui.whenOpen = null; sheet('when', v); },
+  'when-kind'({ v }) { ui.whenOpen = ui.whenOpen === v ? null : v; draw(); $('#dlg .sub')?.scrollIntoView({ block: 'nearest' }); },
+  done({ v }) {
+    const t = task(v), undoing = !!t.done;
+    ui.sheet = null;
+    change(() => { t.done = undoing ? null : TODAY; }, undoing ? T.task.undone : t.next ? T.task.nextToast(t.next) : T.task.doneToast);
+  },
+  step({ v, i }) { change(() => { const s = task(v).steps[i]; s.done = !s.done; }); },
+  size({ v }) { change(() => { const t = task(ui.sheet.id); t.size = t.size === v ? null : v; }); },
+  'a-do'({ v }) { answer({ kind: 'do', when: v }); },
+  'a-before'({ v }) { answer({ kind: 'notBefore', until: v }); },
+  'a-someday'({ v }) { answer({ kind: 'someday', date: addMonths(+v) }); },
+  'drop-photo'() { ui.photo = null; draw(); $('#note').focus(); },
+  mic() { // simulated: a real app would use the phone's own dictation
+    if (ui.listening) return;
+    ui.listening = true; draw();
+    setTimeout(() => { ui.listening = false; ui.draft = `${ui.draft ? `${ui.draft.trim()} ` : ''}${T.capture.dictated}`; if (route() === 'capture') draw(); }, 1200);
+  },
+  cell({ v, step }) {
+    const r = data.robots.find(x => x.id === v), s = r.steps[step], undo = isToday(s);
+    change(() => { if (undo) s.log.shift(); else mark(s); }, (undo ? T.robots.unchecked : T.robots.checked)(`${r.name}, ${T.robots.stepsShort[step].toLowerCase()}`));
+  },
+  'robot-row'({ v }) {
+    const r = data.robots.find(x => x.id === v), steps = Object.values(r.steps), undo = steps.every(isToday);
+    change(() => { for (const s of steps) if (undo) s.log.shift(); else mark(s); }, (undo ? T.robots.unchecked : T.robots.checked)(r.name));
+  },
+  'robots-all'() { change(() => { for (const r of data.robots) Object.values(r.steps).forEach(mark); }, T.robots.allToast); },
+  robot({ v }) { sheet('robot', v); },
+  rhythm({ v, step, d }) { change(() => { const s = data.robots.find(x => x.id === v).steps[step]; s.every = Math.min(60, Math.max(1, s.every + +d)); }); },
+  zone({ v }) { // the last clearing is taken back while no snow has fallen on it; after that, a tap is a new clearing
+    const z = zone(v), undo = z.log.length > 0 && z.fresh === 0;
+    change(() => {
+      if (undo) { z.fresh = z.log.shift()[2]; return; }
+      data.snow.clock += 10;
+      z.log.unshift([data.snow.clock, ui.me, z.fresh]); z.fresh = 0;
+    }, (undo ? T.snow.unchecked : T.snow.checked)(z.name));
+  },
+  'zone-detail'({ v }) { sheet('zone', v); },
+  'zone-move'({ v, d }) {
+    const list = data.snow.zones, from = list.findIndex(z => z.id === v), to = from + +d;
+    if (list[to]) change(() => { [list[from], list[to]] = [list[to], list[from]]; });
+  },
+  'zone-min'({ v, d }) { change(() => { const z = zone(v); z.min = Math.min(40, Math.max(1, z.min + +d)); }); },
+  'snow-edit'() { ui.snowEdit = !ui.snowEdit; draw(); },
+  snowfall({ v }) { // the same round goes on: snow piles up on each zone, and those past their threshold come back
+    const d = data.snow, night = v === 'night', cm = night ? d.forecast : +v;
+    const back = d.zones.filter(z => !zoneDue(z) && z.fresh + cm >= z.min).length;
+    change(() => {
+      for (const z of d.zones) z.fresh += cm;
+      d.fallen += cm; d.falls++;
+      if (night) { d.clock = (Math.floor(d.clock / 1440) + 1) * 1440 + 7 * 60; d.forecast = null; } else d.clock += 120;
+    }, T.snow.fell(cm, back));
+  },
+  floor({ v }) { ui.floor = v; draw(); },
+  side({ v }) { ui.side = v; draw(); },
+  face({ v, side }) { change(() => { const f = data.windows.find(w => w.id === v)[side]; setFace(f, f.state === 'done' ? 'todo' : 'done'); }); },
+  batch({ v, side }) {
+    const faces = data.windows.filter(w => w.floor === v).map(w => w[side]).filter(f => f.state === 'todo');
+    change(() => { for (const f of faces) setFace(f, 'done'); }, T.windows.batchToast(faces.length));
+  },
+  window({ v }) { sheet('window', v); },
+  'face-state'({ v, side }) { change(() => setFace(data.windows.find(w => w.id === ui.sheet.id)[side], v)); },
+  'window-remove'() { const { id } = ui.sheet; ui.sheet = null; change(() => { data.windows = data.windows.filter(w => w.id !== id); }, T.windows.removed); },
+};
+const FORMS = {
+  capture() {
+    const title = ui.draft.trim();
+    if (!title && !ui.photo) { toast(T.capture.empty); $('#note').focus(); return; }
+    const photoUrl = ui.photo;
+    ui.draft = ''; ui.photo = null;
+    change(() => { data.tasks.push({ id: `n${nextId++}`, title, photo: photoUrl, by: ui.me, on: TODAY, steps: [], answer: null }); }, T.capture.saved);
+  },
+  'do-date'(f) { answer({ kind: 'do', when: 'date', date: f.get('date') }); },
+  'before-date'(f) { answer({ kind: 'notBefore', until: 'date', date: f.get('date') }); },
+  'someday-date'(f) { answer({ kind: 'someday', date: f.get('date') }); },
+  hire(f) { const w = f.get('who').trim(); answer({ kind: 'hire', step: w ? T.when.call(w[0].toLowerCase() + w.slice(1)) : T.when.callUnknown }); },
+  never(f) { answer({ kind: 'never', reason: f.get('reason').trim() }); },
+  'add-windows'() {
+    const { floor, names } = parseWindows();
+    if (!names.length) { $('#add-text').focus(); return; }
+    ui.addText = ''; ui.addFloor = floor;
+    change(() => { for (const name of names) data.windows.push({ id: `w${nextId++}`, floor, name, int: face(['todo', null]), ext: face(['todo', null]) }); }, T.windows.added(names.length));
+  },
+};
+
+/* ---------- Listeners ---------- */
+document.addEventListener('click', e => {
+  if (e.target === $('#dlg')) return sheet(null); // a tap beside the sheet
+  const b = e.target.closest('[data-act]');
+  if (b && !b.disabled) ACTIONS[b.dataset.act](b.dataset);
+});
+document.addEventListener('submit', e => { e.preventDefault(); FORMS[e.target.dataset.form](new FormData(e.target)); });
+document.addEventListener('input', e => {
+  if (e.target.id === 'note') ui.draft = e.target.value;
+  if (e.target.id === 'add-text') ui.addText = e.target.value;
+  if (e.target.id === 'add-floor') ui.addFloor = e.target.value;
+  if (e.target.id.startsWith('add-')) $('#add-preview').textContent = nb(addPreview());
+});
+document.addEventListener('change', e => { if (e.target.id === 'photo' && e.target.files[0]) { ui.photo = URL.createObjectURL(e.target.files[0]); draw(); } });
+document.addEventListener('keydown', e => { if (e.target.id === 'note' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.target.form.requestSubmit(); } });
+document.addEventListener('toggle', e => { const k = e.target.dataset?.keep; if (k) ui[k] = e.target.open; }, true);
+$('#dlg').addEventListener('close', () => { ui.sheet = null; });
+addEventListener('hashchange', () => { ui.sheet = null; draw(); scrollTo(0, 0); $(route() === 'capture' ? '#note' : '#main').focus({ preventScroll: true }); });
+draw();
+}
+</script></body></html>

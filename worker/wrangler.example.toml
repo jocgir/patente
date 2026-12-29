@@ -1,0 +1,23 @@
+# Patente's reminders Worker (worker/index.ts), every quarter hour. Copy to worker/wrangler.toml (git-ignored), with the
+# same databases as wrangler.toml. Deploy: npm run deploy:reminders
+name = "patente-reminders"
+main = "index.ts"
+compatibility_date = "2026-11-01"
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "patente"
+database_id = "replace-with-your-database-id"
+
+[[d1_databases]]
+binding = "PL"
+database_name = "potluck"
+database_id = "replace-with-the-potluck-database-id"
+
+[vars]
+# The same public key as the Pages project's. The private one is a secret, on both.
+VAPID_PUBLIC_KEY = ""
+PATENTE_URL = "https://patente.descaps.ca"

@@ -1,0 +1,29 @@
+name = "patente"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "public"
+
+# The database of Patente's own tables (their names start with « chore_ »), changed through the files in migrations/. Where
+# it lives online is still to be decided: a new database, or one shared with another app, as Pochette does with Pigeon's.
+[[d1_databases]]
+binding = "DB"
+database_name = "patente"
+database_id = "replace-with-your-database-id"
+migrations_dir = "migrations"
+migrations_table = "patente_migrations"
+
+# The shared database of descaps.ca (Potluck's): the accounts, their sessions and addresses, and the groups. Patente signs
+# people up and in there (descaps-common's shared accounts) and reads the groups; it never changes its schema.
+[[d1_databases]]
+binding = "PL"
+database_name = "potluck"
+database_id = "replace-with-the-potluck-database-id"
+
+[vars]
+# The session cookie is set for this domain, so that one sign-in is valid in every app of descaps.ca.
+COOKIE_DOMAIN = "descaps.ca"
+# Patente's address on the shared domain: elsewhere (pages.dev), people are sent there. Set it once that address answers.
+# PATENTE_URL = "https://patente.descaps.ca"
+# Reminders (Web Push): the public key (npm run vapid-keys makes a pair). Empty: reminders are not offered.
+VAPID_PUBLIC_KEY = ""
+# Secrets, not vars: ACCOUNTS_SECRET, the same in every app (never change it), and VAPID_PRIVATE_KEY.
+# Locally, in .dev.vars: ACCOUNTS_SECRET=local-secret, DEV=1 (codes shown on the page, invented weather), and the VAPID keys.
