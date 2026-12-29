@@ -80,14 +80,17 @@ construite, la seule qui a le service worker, donc les avis et le mode hors lign
 
 ## La mettre en ligne
 
-Ce n'est pas fait, et rien n'est automatique. Dans l'ordre :
+Rien n'est automatique : pousser sur `main` lance seulement les tests. Son adresse prévue est `patente.descaps.ca` : le projet
+Cloudflare Pages `patente`, le Worker `patente-reminders` et la base D1 `patente`, à elle seule.
 
-1. Choisir où vont les tables `chore_…` : une base à elles, ou celle d'une autre app. Écrire son identifiant dans les deux
-   `wrangler.toml`, puis `npm run db:remote`.
-2. Ajouter `patente` à descaps-common : l'identifiant, le nom, l'icône, les descriptions et l'adresse pour les clés d'accès.
-3. Mettre les secrets : `ACCOUNTS_SECRET` (le même que les autres apps) et `VAPID_PRIVATE_KEY`, aussi sur le Worker; la clé
-   publique va dans les deux `wrangler.toml`. Une nouvelle paire, pas celle des essais locaux.
-4. `npm run deploy`, puis `npm run deploy:reminders`.
+1. `npx descaps-secrets local --force` écrit `wrangler.toml` et `.dev.vars` (des valeurs d'essai). `worker/wrangler.toml` se
+   copie de son exemple, avec les mêmes bases et la même clé publique.
+2. `npm run db:remote` applique les migrations de Patente. La base partagée n'est jamais touchée.
+3. `npm run deploy:reminders` publie le Worker. Sans sa clé, il n'envoie rien.
+4. `npx descaps-secrets push` dit quels secrets manquent, et `--yes` les envoie : [secrets.json](secrets.json) contient des
+   références à 1Password, jamais une valeur. **Ne jamais changer `ACCOUNTS_SECRET`** : il est le même dans toutes les apps.
+   Changer les clés d'avis oblige chaque appareil à réactiver ses rappels.
+5. `npm run deploy` construit l'app et la publie, d'une `main` à jour. Un secret changé compte au déploiement suivant.
 
 ## Ce qui reste
 

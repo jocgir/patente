@@ -80,14 +80,17 @@ the only one with the service worker, hence notifications and offline use.
 
 ## Put it online
 
-This is not done, and nothing is automatic. In order:
+Nothing is automatic: pushing to `main` only runs the tests. Its planned address is `patente.descaps.ca`: the Cloudflare Pages
+project `patente`, the Worker `patente-reminders` and the D1 database `patente`, its own.
 
-1. Choose where the `chore_…` tables go: a database of their own, or another app's. Write its id in both `wrangler.toml`
-   files, then `npm run db:remote`.
-2. Add `patente` to descaps-common: the id, the name, the icon, the descriptions and the address for passkeys.
-3. Set the secrets: `ACCOUNTS_SECRET` (the same as the other apps) and `VAPID_PRIVATE_KEY`, on the Worker too; the public key
-   goes in both `wrangler.toml` files. A new pair, not the one from local tests.
-4. `npm run deploy`, then `npm run deploy:reminders`.
+1. `npx descaps-secrets local --force` writes `wrangler.toml` and `.dev.vars` (test values). `worker/wrangler.toml` is copied
+   from its example, with the same databases and the same public key.
+2. `npm run db:remote` applies Patente's migrations. The shared database is never touched.
+3. `npm run deploy:reminders` publishes the Worker. Without its key, it sends nothing.
+4. `npx descaps-secrets push` says which secrets are missing, and `--yes` sends them: [secrets.json](secrets.json) holds
+   references to 1Password, never a value. **Never change `ACCOUNTS_SECRET`**: it is the same in every app. Changing the
+   notification keys means every device must turn its reminders on again.
+5. `npm run deploy` builds the app and publishes it, from an up-to-date `main`. A changed secret counts from the next deploy.
 
 ## What is left
 
