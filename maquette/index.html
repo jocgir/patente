@@ -136,7 +136,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 .zone .cell{flex:1;margin:6px 0;min-height:78px;display:flex;align-items:center;gap:14px}
 .zone .cell[data-due=false]{box-shadow:none}.zone .cell span span,.zone strong,.zone small{display:block}
 .zone b{font:600 18px/1.2 Fredoka,sans-serif}.zone strong{font-size:15px;margin:2px 0}
-.zedit{padding:12px 0;border-bottom:1px solid var(--line)}.zedit .stepper{margin-top:6px}.zedit i{flex:1}.zedit span{min-width:3.200em;text-align:center;font-weight:800}
+.zedit{padding:12px 0;border-bottom:1px solid var(--line)}.zedit .stepper{margin-top:6px}.zedit b{display:flex;align-items:center;gap:6px}.grip{flex:none;width:36px;padding:0;color:var(--soft);font-size:22px;line-height:1;cursor:grab;touch-action:none;user-select:none}.dragging{position:relative;z-index:1;background:var(--bg);box-shadow:0 6px 22px #0004;border-radius:14px}.zedit i{flex:1}.zedit span{min-width:3.200em;text-align:center;font-weight:800}
 [aria-disabled=true]{opacity:.35}
 .sim{border:1.5px dashed var(--soft);border-radius:20px;padding:16px 18px}
 
@@ -269,7 +269,7 @@ const STRINGS = { fr: {
     round: (cm, falls, today) => `Une seule tournée depuis ${today ? 'ce' : 'hier'} matin : ${cm} cm tombés${falls > 1 ? ` en ${falls} fois` : ''}.`, zones: 'Les zones',
     todo: 'À faire', redo: 'À refaire', wait: 'Peut attendre', done: w => `Fait ${w}`, ground: (cm, min) => `${cm} cm au sol, à faire dès ${min} cm`, since: (cm, min) => `${cm} cm depuis, à refaire dès ${min} cm`, clear: min => `À refaire dès ${min} cm`,
     at: (d, h, m) => `${d} à ${h} h${m ? ` ${String(m).padStart(2, '0')}` : ''}`, detail: 'Détail', detailLabel: n => `Détail de ${n}`, never: 'Pas encore faite dans cette tournée.',
-    edit: "Changer l'ordre et les seuils", editDone: 'Terminé', editHint: "Le seuil est la quantité de neige à partir de laquelle la zone est à faire.", up: n => `Monter ${n}`, down: n => `Descendre ${n}`, less: n => `Baisser le seuil de ${n}`, more: n => `Monter le seuil de ${n}`, cm: n => `${n} cm`,
+    edit: "Changer l'ordre et les seuils", editDone: 'Terminé', editHint: "Le seuil est la quantité de neige à partir de laquelle la zone est à faire.", move: n => `Déplacer ${n}`, less: n => `Baisser le seuil de ${n}`, more: n => `Monter le seuil de ${n}`, cm: n => `${n} cm`,
     checked: n => `${n} : fait.`, unchecked: n => `${n} : retour à avant.`,
     sim: 'Pour essayer : faire neiger', simHint: 'Commande de la maquette seulement. Dans la vraie app, la météo le ferait.', simMore: '5 cm de plus', simNight: cm => `La nuit passe : ${cm} cm`,
     fell: (cm, n) => `${cm} cm de plus. ${n ? `${plural(n, 'zone de plus', 'zones de plus')} à faire, dans la même tournée.` : 'Aucune zone de plus à faire.'}`,
@@ -358,6 +358,7 @@ let nextId = 100;
 
 /* ---------- Helpers ---------- */
 const $ = (s, e = document) => e.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const nb = html => html.replace(/ ([:»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); // French non-breaking spaces
 const day = iso => new Date(`${iso}T12:00`);
@@ -541,7 +542,7 @@ function snow() {
     return `<li class="zone"><button class="cell" role="checkbox" aria-checked="${!due && !!last}" data-act="zone" data-v="${z.id}" data-due="${due}" aria-label="${esc(`${z.name}. ${state}. ${more}`)}">${box}<span><b>${esc(z.name)}</b><strong>${esc(state)}</strong><small>${esc(more)}</small></span></button><button class="lk" data-act="zone-detail" data-v="${z.id}" aria-label="${esc(S.detailLabel(z.name))}">${esc(S.detail)}</button></li>`;
   };
   const small = (act, z, dir, sign, label, off) => `<button data-act="${act}" data-v="${z.id}" data-d="${dir}" aria-label="${esc(label)}"${off ? ' aria-disabled="true"' : ''}>${sign}</button>`;
-  const editRow = (z, i) => `<li class="zedit"><b>${i + 1}. ${esc(z.name)}</b><div class="stepper">${small('zone-move', z, -1, '↑', S.up(z.name), i === 0)}${small('zone-move', z, 1, '↓', S.down(z.name), i === d.zones.length - 1)}<i></i>${small('zone-min', z, -1, '−', S.less(z.name), z.min === 1)}<span aria-live="polite">${esc(S.cm(z.min))}</span>${small('zone-min', z, 1, '+', S.more(z.name), z.min === 40)}</div></li>`;
+  const editRow = (z, i) => `<li class="zedit" data-key="${z.id}"><b><button type="button" class="grip" aria-label="${esc(S.move(z.name))}">⠿</button>${i + 1}. ${esc(z.name)}</b><div class="stepper"><i></i>${small('zone-min', z, -1, '−', S.less(z.name), z.min === 1)}<span aria-live="polite">${esc(S.cm(z.min))}</span>${small('zone-min', z, 1, '+', S.more(z.name), z.min === 40)}</div></li>`;
   return {
     head: `<div class="w intro"><h1>${esc(S.title)}</h1><p>${esc(S.due(dueZones()))}</p></div>`,
     main: `<div class="ask" style="margin-top:0"><h2>${esc(d.forecast ? S.forecast(d.forecast) : S.noForecast)}</h2><p>${esc(d.forecast ? S.forecastText : S.noForecastText)}</p></div>
@@ -745,10 +746,6 @@ const ACTIONS = {
     }, (undo ? T.snow.unchecked : T.snow.checked)(z.name));
   },
   'zone-detail'({ v }) { sheet('zone', v); },
-  'zone-move'({ v, d }) {
-    const list = data.snow.zones, from = list.findIndex(z => z.id === v), to = from + +d;
-    if (list[to]) change(() => { [list[from], list[to]] = [list[to], list[from]]; });
-  },
   'zone-min'({ v, d }) { change(() => { const z = zone(v); z.min = Math.min(40, Math.max(1, z.min + +d)); }); },
   'snow-edit'() { ui.snowEdit = !ui.snowEdit; draw(); },
   snowfall({ v }) { // the same round goes on: snow piles up on each zone, and those past their threshold come back
@@ -797,6 +794,47 @@ document.addEventListener('click', e => {
   if (e.target === $('#dlg')) return sheet(null); // a tap beside the sheet
   const b = e.target.closest('[data-act]');
   if (b && !b.disabled) ACTIONS[b.dataset.act](b.dataset);
+});
+// The zones in order: dragged by their handle (⠿), or moved with the arrow keys. A sketch of descaps-common's ui/drag.
+function sortZones(id) {
+  const order = $$('.zedit').map(li => li.dataset.key);
+  change(() => data.snow.zones.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)));
+  $(`.zedit[data-key="${id}"] .grip`)?.focus();
+}
+document.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.grip'), li = g?.closest('.zedit');
+  if (!li || e.button) return;
+  e.preventDefault();
+  g.setPointerCapture(e.pointerId);
+  const from = $$('.zedit').indexOf(li), dy = e.clientY + scrollY - li.offsetTop, last = document.documentElement.scrollHeight - innerHeight;
+  let y = e.clientY;
+  li.classList.add('dragging');
+  // The others move around the one held, which stays under the finger; near its edges, the page scrolls.
+  const follow = () => {
+    const top = y + scrollY - dy;
+    for (let o; (o = li.previousElementSibling) && top < o.offsetTop + o.offsetHeight / 2;) li.after(o);
+    for (let o; (o = li.nextElementSibling) && top + li.offsetHeight > o.offsetTop + o.offsetHeight / 2;) li.before(o);
+    li.style.translate = `0 ${top - li.offsetTop}px`;
+  };
+  g.onpointermove = m => { y = m.clientY; follow(); };
+  (function edges() {
+    if (!li.classList.contains('dragging')) return;
+    const by = y < 80 ? -10 : y > innerHeight - 80 ? 10 : 0;
+    if (by) { scrollTo({ top: Math.min(last, scrollY + by), behavior: 'instant' }); follow(); }
+    requestAnimationFrame(edges);
+  })();
+  g.onpointerup = g.onpointercancel = () => {
+    g.onpointermove = g.onpointerup = g.onpointercancel = null;
+    li.classList.remove('dragging'); li.style.translate = '';
+    if ($$('.zedit').indexOf(li) !== from) sortZones(li.dataset.key);
+  };
+});
+document.addEventListener('keydown', e => {
+  const li = e.target.closest?.('.grip')?.closest('.zedit'), o = { ArrowUp: li?.previousElementSibling, ArrowDown: li?.nextElementSibling }[e.key];
+  if (!o) return;
+  e.preventDefault();
+  e.key === 'ArrowUp' ? li.after(o) : li.before(o);
+  sortZones(li.dataset.key);
 });
 document.addEventListener('submit', e => { e.preventDefault(); FORMS[e.target.dataset.form](new FormData(e.target)); });
 document.addEventListener('input', e => {

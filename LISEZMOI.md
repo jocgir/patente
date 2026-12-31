@@ -17,7 +17,7 @@ provisoire. Sans publicité, logiciel libre (AGPL-3.0).
 - **Des tournées**, que chaque maison crée et modifie :
   - *en continu* : chaque morceau a son rythme (les robots, les plantes);
   - *une corvée* : tout une fois, aux dates choisies (les fenêtres, par étage, intérieur et extérieur);
-  - *quand ça arrive* : le déneigement, par zones dans l'ordre, chacune à partir de tant de neige.
+  - *quand ça arrive* : le déneigement, par zones mises en ordre en les glissant, chacune à partir de tant de neige.
 - **L'équipement** : des modèles proposent l'entretien habituel; tout se change avant et après.
 - **Des rappels** : un résumé par semaine, et un avis seul pour une promesse, une vraie date limite ou le gel. Un avis ignoré
   revient une fois, pas plus.
@@ -55,7 +55,8 @@ installable viennent de [descaps-common](https://github.com/jocgir/descaps-commo
   (gratuit pour un usage non commercial, CC BY 4.0). Il ne reçoit que la position arrondie de la ville, à une dizaine de
   kilomètres. Avec `DEV=1`, la météo est inventée et rien n'est envoyé.
 - Les textes sont dans `locales/ui` (la page) et `locales/server` (les avis, les erreurs).
-- [maquette/](maquette/index.html) est la maquette de départ, gardée telle quelle.
+- [maquette/](maquette/index.html) est la maquette de départ, gardée telle quelle, sauf ses zones, qui se glissent aussi pour les
+  mettre en ordre.
 
 ## La lancer
 

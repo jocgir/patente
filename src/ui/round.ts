@@ -1,13 +1,14 @@
 // A round (#r=<id>): its cells to check, by anyone. It says when, only an item's sheet says who. Three faces of the same
 // model: a grid (continuous), floors of windows (campaign), zones of snow (event). #r=<id>&edit changes the round itself.
+import { handle, onSort, renameHandle } from 'descaps-common/ui/drag';
 import type { Checked, CheckLog, Round, RoundItem } from '../../shared/api.ts';
 import { cellState, cm, parseItems, undoes, type Cell } from '../../shared/round.ts';
 import { api } from './api.ts';
 import { box, house } from './art.ts';
-import { ask, closeSheet, esc, openSheet, redrawSheet, sheetHead, toast } from './dom.ts';
+import { ask, closeSheet, esc, oops, openSheet, redrawSheet, sheetHead, toast } from './dom.ts';
 import { ago, chip, dayText, everyDays, momentText, nameOf, shortDay } from './format.ts';
 import { CREDIT } from './home.ts';
-import { h, tx } from './lang.ts';
+import { h, lang, tx } from './lang.ts';
 import { backTo, fatal, hero, page, pageTitle, top } from './layout.ts';
 import { acts, forms, go, redraw } from './nav.ts';
 import { readFields, repeatFields } from './repeat.ts';
@@ -290,14 +291,14 @@ document.addEventListener('change', e => {
 function editForm(r: Round): string {
   const small = (act: string, id: string, sign: string, label: string, more = ''): string =>
     `<button type="button" class="sq" data-act="${act}" data-v="${id}"${more} aria-label="${esc(label)}">${sign}</button>`;
-  const line = (i: RoundItem, k: number): string =>
-    `<li class="eline"><input type="text" data-part="items" data-id="${i.id}" data-field="name" value="${esc(i.name)}" maxlength="80" aria-label="${h('round.nameOf', { name: i.name })}">
+  const line = (i: RoundItem): string =>
+    `<li class="eline" data-key="${i.id}">${r.items.length > 1 ? handle(lang(), i.name) : ''}<input type="text" data-part="items" data-id="${i.id}" data-field="name" value="${esc(i.name)}" maxlength="80" aria-label="${h('round.nameOf', { name: i.name })}">
 ${r.mode === 'event' ? `<input type="number" data-part="items" data-id="${i.id}" data-field="threshold" value="${i.threshold ?? 5}" min="1" max="100" aria-label="${h('event.thresholdOf', { name: i.name })}"><span>cm</span>` : ''}
-${small('move', i.id, '↑', tx('round.up', { name: i.name }), ` data-d="-1"${k ? '' : ' disabled'}`)}${small('move', i.id, '↓', tx('round.down', { name: i.name }), ` data-d="1"${k < r.items.length - 1 ? '' : ' disabled'}`)}${small('part-off', i.id, '×', tx('round.removeOf', { name: i.name }), ' data-part="items"')}</li>`;
+${small('part-off', i.id, '×', tx('round.removeOf', { name: i.name }), ' data-part="items"')}</li>`;
   const places = placesOf(r).filter(Boolean);
   return `<form class="stack" data-form="round-name"><label class="f">${h('new.name')}<input type="text" name="name" value="${esc(r.name)}" maxlength="80" required></label>
 ${r.mode === 'campaign' ? `<div class="f">${h('new.dates')}${repeatFields(r.repeat, '', true).replace(/<option value="interval".*?<\/option>/, '')}</div>` : ''}<button class="btn">${h('common.save')}</button></form>
-<section><h2>${h(r.mode === 'event' ? 'event.title' : 'round.items')}</h2><p class="soft">${h(r.mode === 'event' ? 'event.editHint' : 'round.editHint')}</p><ul>${r.items.map(line).join('')}</ul></section>
+<section><h2>${h(r.mode === 'event' ? 'event.title' : 'round.items')}</h2><p class="soft">${h(r.mode === 'event' ? 'event.editHint' : 'round.editHint')}</p><ul data-sort="items:${r.id}">${r.items.map(line).join('')}</ul></section>
 <form class="add" data-form="round-items"><h2>${h('round.addItems')}</h2>${r.mode === 'campaign' ? `<label class="f">${h('campaign.place')}<input type="text" name="place" list="places" maxlength="80" value="${esc(places[0] ?? '')}"></label><datalist id="places">${places.map(p => `<option value="${esc(p)}">`).join('')}</datalist>` : ''}
 <label class="f">${h('new.items')}<input type="text" name="list" id="add-list" placeholder="${h('new.itemsPh')}" autocomplete="off" required></label><p class="hint" id="add-preview" aria-live="polite">${h('round.addHint')}</p><button class="btn">${h('common.add')}</button></form>
 ${
@@ -332,14 +333,18 @@ forms['round-step'] = async f => {
   await api('POST', path('/steps'), { name: f.get('name'), every: Number(f.get('every')) || undefined });
   await saved();
 };
-acts.move = async ({ v, d }) => {
-  const ids = R().items.map(i => i.id),
-    from = ids.indexOf(v!),
-    to = from + Number(d);
-  [ids[from], ids[to]] = [ids[to], ids[from]];
-  await api('PATCH', path(), { order: ids });
-  await saved();
-};
+// The page already shows the new order, and what is being typed in it stays: it is drawn again only if this is refused.
+onSort('items', async (order, name) => {
+  const id = name.slice('items:'.length);
+  try {
+    await api('PATCH', inHouse(`/rounds/${encodeURIComponent(id)}`), { order });
+    if (round?.id === id) round.items.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    forgetState();
+  } catch (e) {
+    oops(e);
+    await redraw();
+  }
+});
 acts['part-off'] = ({ v, part }) =>
   ask(tx('round.remove'), tx('round.removeText'), tx('common.delete'), async () => {
     await api('DELETE', path(`/${part}/${encodeURIComponent(v!)}`));
@@ -358,6 +363,8 @@ document.addEventListener('change', e => {
   if (!part || !id || !field) return;
   api('PATCH', path(`/${part}/${encodeURIComponent(id)}`), { [field]: field === 'threshold' ? Number(i.value) : i.value })
     .then(() => {
+      const g = field === 'name' && i.closest('li')?.querySelector('.grip');
+      if (g) renameHandle(g, lang(), i.value);
       forgetState();
       toast(tx('common.saved'));
     })

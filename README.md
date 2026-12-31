@@ -17,7 +17,7 @@ ads, free software (AGPL-3.0).
 - **Rounds**, which each household creates and edits:
   - *continuous*: each item has its rhythm (robot vacuums, plants);
   - *a campaign*: everything once, on chosen dates (windows, by floor, inside and outside);
-  - *an event*: snow clearing, by zones in order, each from so much snow.
+  - *an event*: snow clearing, by zones put in order by dragging, each from so much snow.
 - **Equipment**: templates suggest the usual upkeep; everything can be changed before and after.
 - **Reminders**: one summary a week, and a single alert for a promise, a real deadline or frost. An ignored alert comes back
   once, no more.
@@ -55,7 +55,7 @@ come from [descaps-common](https://github.com/jocgir/descaps-common).
   (free for non-commercial use, CC BY 4.0). It only gets the town's rounded position, to about ten kilometres. With `DEV=1`,
   the weather is invented and nothing is sent.
 - The texts are in `locales/ui` (the page) and `locales/server` (notifications, errors).
-- [maquette/](maquette/index.html) is the original mockup, kept as is.
+- [maquette/](maquette/index.html) is the original mockup, kept as is but for its zones, now put in order by dragging too.
 
 ## Run it
 

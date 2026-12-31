@@ -1212,8 +1212,17 @@ dialog > p + p {
   background: var(--tint);
   font-size: 20px;
 }
-.sq:disabled {
-  opacity: 0.35;
+.grip {
+  flex: none;
+  width: 36px;
+  padding: 0;
+  color: var(--soft);
+  font-size: 22px;
+  line-height: 1;
+}
+.dragging {
+  border-radius: 14px;
+  --drag-bg: var(--bg);
 }
 .scroll {
   overflow-x: auto;
