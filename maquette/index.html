@@ -820,7 +820,7 @@ document.addEventListener('pointerdown', e => {
   (function edges() {
     if (!li.classList.contains('dragging')) return;
     const by = y < 80 ? -10 : y > innerHeight - 80 ? 10 : 0;
-    if (by) { scrollTo({ top: Math.min(last, scrollY + by), behavior: 'instant' }); follow(); }
+    if (by && (by < 0 ? li.previousElementSibling : li.nextElementSibling)) { scrollTo({ top: Math.min(last, scrollY + by), behavior: 'instant' }); follow(); }
     requestAnimationFrame(edges);
   })();
   g.onpointerup = g.onpointercancel = () => {
