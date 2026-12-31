@@ -4,6 +4,7 @@
 // h=<house>, in any of them: shows that house (the notifications say which).
 import { langOf } from 'descaps-common/i18n';
 import { bindAppSwitchers } from 'descaps-common/ui/apps';
+import { enableDrag } from 'descaps-common/ui/drag';
 import { bindHeaderEnds } from 'descaps-common/ui/header-end';
 import { startPwa } from 'descaps-common/ui/pwa';
 import { viewAccount } from './account.ts';
@@ -88,6 +89,7 @@ const describe = (): void => {
   document.querySelector('meta[name="description"]')?.setAttribute('content', tx('layout.description'));
 };
 bindAppSwitchers();
+enableDrag();
 // The language menu, in the top bar or on « My account ». Signed in, the choice is kept on the account.
 bindHeaderEnds(async l => {
   await setLang(l);

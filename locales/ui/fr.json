@@ -267,8 +267,6 @@
   "round.lastTimes": "Dernières fois",
   "round.never": "Pas encore fait.",
   "round.nameOf": "Nom de {name}",
-  "round.up": "Monter {name}",
-  "round.down": "Descendre {name}",
   "round.removeOf": "Retirer {name}",
   "round.items": "Les morceaux",
   "round.editHint": "Un nom changé s'enregistre tout seul.",

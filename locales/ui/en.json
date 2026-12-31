@@ -267,8 +267,6 @@
   "round.lastTimes": "Last times",
   "round.never": "Not done yet.",
   "round.nameOf": "Name of {name}",
-  "round.up": "Move {name} up",
-  "round.down": "Move {name} down",
   "round.removeOf": "Remove {name}",
   "round.items": "The items",
   "round.editHint": "A changed name saves by itself.",
